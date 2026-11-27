@@ -275,8 +275,8 @@
       if (shape === 'saturn') {
         // Saturne : la moitié arrière de l'anneau, la planète, puis la moitié avant
         const small = w < 700;
-        const x = small ? w * .52 : w * .68, y = small ? h * .2 : h * .36;
-        const R = Math.min(w * (small ? .16 : .13), h * (small ? .1 : .2)), tilt = -.22, flat = .3;
+        const x = small ? w * .52 : w * .6, y = small ? h * .22 : h * .38;
+        const R = Math.min(w * (small ? .2 : .17), h * (small ? .13 : .26)), tilt = -.42, flat = .3;
         const ring = (a0, a1) => {
           o.save(); o.translate(x, y); o.rotate(tilt); o.scale(1, flat);
           // anneau intérieur (léger), anneau B (large et clair), division de Cassini (vide), anneau A
@@ -341,7 +341,7 @@
         // une image (logo) convertie en trame : le clair devient des points (inv: le sombre, pour un logo sur fond blanc)
         const src = shape.slice(4), im = imgs[src];
         if (!im) { loadImg(src).then(build); return; }
-        const small = w < 700, bw = full ? w * .9 : w * (small ? .7 : .4), bh = full ? h * .9 : h * (small ? .42 : .78);
+        const small = w < 700, bw = full ? w * .9 : w * (small ? .8 : .56), bh = full ? h * .9 : h * (small ? .5 : 1.05);
         const k = Math.min(bw / im.width, bh / im.height), iw = im.width * k, ih = im.height * k;
         const ix = small || full ? (w - iw) / 2 : w * .96 - iw, iy = full ? (h - ih) / 2 : h * (small ? .3 : .5) - ih / 2;
         o.drawImage(im, ix, iy, iw, ih);
@@ -360,13 +360,17 @@
         g.addColorStop(0, '#fff'); g.addColorStop(.75, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
         o.fillStyle = g; o.beginPath(); o.arc(x, y, r, 0, 7); o.fill();
       } else {
-        const size = Math.min(h * .8, w * 1.5 / Math.max(shape.length, 1));
-        o.font = `${size}px "Anton", Impact, sans-serif`;
-        o.textAlign = full ? 'center' : 'right'; o.textBaseline = 'middle';
+        let size = Math.min(h * .8, w * 1.5 / Math.max(shape.length, 1));
+        const font = () => { o.font = `${size}px "Anton", Impact, sans-serif`; return o.measureText(shape); };
+        let m = font();
+        // menu : les chiffres remplissent tout le cadre (même hauteur que la liste)
+        const fit = cv.classList.contains('menu-num');
+        if (fit) { size *= Math.min(h * .97 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent), w * .98 / m.width); m = font(); }
+        o.textAlign = full ? 'center' : 'right'; o.textBaseline = fit ? 'alphabetic' : 'middle';
         const g = o.createLinearGradient(0, h * .1, 0, h * .9);
         g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,.25)');
         o.fillStyle = g;
-        o.fillText(shape, full ? w / 2 : w * .98, h * .48);
+        o.fillText(shape, full ? w / 2 : w * .98, fit ? (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 : h * .58);
       }
       const data = o.getImageData(0, 0, w, h).data;
       pts = [];
@@ -384,7 +388,14 @@
       requestAnimationFrame(draw);
       if (!visible || cv.closest('.menu:not(.open)')) return;
       const r = cv.getBoundingClientRect();
-      const mx = mouse.x - r.left, my = mouse.y - r.top, R = 130;
+      let mx = mouse.x - r.left, my = mouse.y - r.top;
+      const R = 130, box = cv.parentElement;
+      if (box.classList.contains('pn-img')) {
+        // logo penché : la souris passe dans le repère du canvas tourné (le rect ci-dessus est la boîte englobante)
+        const m = new DOMMatrix(getComputedStyle(box).transform), k = Math.hypot(m.a, m.b) || 1;
+        const dx = mx - r.width / 2, dy = my - r.height / 2;
+        mx = (dx * m.a + dy * m.b) / k / k + w / 2; my = (-dx * m.b + dy * m.a) / k / k + h / 2;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = ink;

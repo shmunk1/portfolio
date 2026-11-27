@@ -29,11 +29,16 @@ ul { list-style: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 ::selection { background: var(--accent); color: #000; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; scrollbar-width: thin; scrollbar-color: #333 var(--bg); }
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: #333; border-radius: 9px; }
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* barre de défilement en trame de points : rail à peine visible, poignée rectangulaire en points clairs, rouge au survol */
+::-webkit-scrollbar { width: 12px; }
+::-webkit-scrollbar-track { background: #0b0b0b radial-gradient(circle, #2a2a2a 1px, transparent 1.5px) 0 0 / 6px 6px; }
+::-webkit-scrollbar-thumb { background: radial-gradient(circle, #eceae4 1.6px, transparent 2.1px) 0 0 / 6px 6px; border: 0; border-radius: 0; }
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-image: radial-gradient(circle, #ff3b2f 2px, transparent 2.5px); }
+html.light ::-webkit-scrollbar-track { background-color: #f0eee8; background-image: radial-gradient(circle, #cfcbc2 1px, transparent 1.5px); }
+html.light ::-webkit-scrollbar-thumb:not(:hover):not(:active) { background-image: radial-gradient(circle, #151515 1.6px, transparent 2.1px); }
+/* Firefox ne sait pas dessiner de motif : couleurs simples (et seulement là, sinon Chrome ignore le style ci-dessus) */
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-width: thin; scrollbar-color: #555 var(--bg); } }
 
 /* grain léger sur toute la page */
 body::after {
@@ -148,7 +153,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .title-sm { font-family: var(--display); font-weight: 400; font-size: clamp(1.9rem, 3.4vw, 3.2rem); line-height: .9; text-transform: uppercase; }
 
 /* ── Projet phare (accueil) ─────────────────────────────────── */
-.feature { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: end; }
+.feature { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
 .feature-media { position: relative; overflow: hidden; border-radius: 6px; background: var(--bg2); aspect-ratio: 16 / 9; }
 .feature-media video, .feature-media img { width: 100%; height: 100%; object-fit: contain; }
 .feature-body p { color: var(--muted); margin-block: 1.25rem 2rem; max-width: 30rem; }
@@ -170,7 +175,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 .card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--out), filter 1s var(--out); filter: grayscale(.35); }
 .card-media.contain img { object-fit: contain; padding: 18%; }
 .card:hover .card-media img { transform: scale(1.06); filter: none; }
-.card-num { position: absolute; left: 1rem; top: 1rem; z-index: 1; padding: .35rem .6rem; border-radius: 99px; background: rgba(11, 11, 11, .7); backdrop-filter: blur(6px); }
+.card-num { position: absolute; left: 1rem; top: 1rem; z-index: 1; padding: .35rem .6rem; border-radius: 99px; background: rgba(11, 11, 11, .7); backdrop-filter: blur(6px); color: #eceae4; }
 .card-badge { position: absolute; right: 1rem; top: 1rem; z-index: 1; padding: .35rem .7rem; border-radius: 99px; background: var(--accent); color: #0b0b0b; font-weight: 700; }
 .card-body { display: flex; justify-content: space-between; align-items: start; gap: 1rem; padding-top: 1.1rem; }
 .card-body h3 { margin-bottom: .45rem; }
@@ -187,11 +192,10 @@ html:not(.hs) .hscroll-progress { display: none; }
 .about-lead { font-size: clamp(1.4rem, 3vw, 2.6rem); line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
 .about-lead .w { opacity: .14; transition: opacity .25s linear; }
 .about-lead .w.lit { opacity: 1; }
-.about-more { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; color: var(--muted); }
 .timeline { margin-top: 3.5rem; border-top: 1px solid var(--line); }
 .timeline li { display: grid; grid-template-columns: 8rem 1fr auto; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
 .timeline li b { font-weight: 600; }
-@media (max-width: 900px) { .about, .about-more { grid-template-columns: 1fr; } .timeline li { grid-template-columns: 1fr; gap: .2rem; } }
+@media (max-width: 900px) { .about { grid-template-columns: 1fr; } .timeline li { grid-template-columns: 1fr; gap: .2rem; } }
 
 /* ── Compétences : lignes qui se remplissent au survol ──────── */
 .skills { border-top: 1px solid var(--line); }
@@ -387,8 +391,9 @@ html:not(.hs) .card { width: 100%; }
 }
 .menu.open { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path .9s var(--ease); }
 html.menu-open { overflow: hidden; }
-.menu-num { position: absolute; inset: 5.5rem var(--pad) auto auto; width: 42vw; height: 38vh; }
-.menu-list { align-self: center; position: relative; }
+/* chiffres du menu : même hauteur que la liste, centrés sur elle */
+.menu-num { position: relative; inset: auto; grid-area: 1 / 1; align-self: center; justify-self: end; width: 46vw; height: calc(6 * clamp(2.6rem, 9vh, 7.5rem)); }
+.menu-list { grid-area: 1 / 1; align-self: center; position: relative; }
 .menu-list li { display: grid; grid-template-columns: clamp(3rem, 12vw, 10rem) auto 1fr; align-items: center; gap: 1.25rem; overflow: hidden; padding-top: .16em; margin-top: -.16em; }
 .menu-list a { justify-self: start; font-family: var(--display); font-size: clamp(2.6rem, 9vh, 7.5rem); line-height: 1; text-transform: uppercase; transform: translateY(110%); transition: transform .9s var(--out), color .4s, opacity .4s; transition-delay: calc(var(--i) * 50ms + .25s), 0s, 0s; }
 .menu.open .menu-list a { transform: none; }
@@ -404,7 +409,7 @@ html.menu-open { overflow: hidden; }
 @media (max-width: 700px) {
   .menu-list li { grid-template-columns: 3rem 1fr; }
   .menu-sub { display: none; }
-  .menu-num { width: 60vw; height: 22vh; }
+  .menu-num { position: absolute; inset: 5.5rem var(--pad) auto auto; width: 60vw; height: 22vh; }
 }
 
 /* ── Hors écran : musique et jeux ─────────────────────────────── */
@@ -441,7 +446,6 @@ html.menu-open { overflow: hidden; }
 
 /* ── Mode clair ───────────────────────────────────────────────── */
 html.light { --bg: #f0eee8; --bg2: #e3e0d8; --line: rgba(20, 20, 20, .14); --text: #151515; --muted: #6c675f; }
-html.light ::-webkit-scrollbar-thumb { background: #bbb; }
 html.light body::after { opacity: .04; }
 @media (max-width: 800px) { .skill { grid-template-columns: 2.5rem 1fr; } .skill-tools { grid-column: 2; justify-content: flex-start; } }
 .skill .btn.chip { padding: .45rem .95rem; font-size: .8rem; font-weight: 500; opacity: 1; border-color: var(--line); }
@@ -452,7 +456,8 @@ html.light body::after { opacity: .04; }
 .card-media.light img { filter: none; padding: 14%; }
 .card-media.gem { background: radial-gradient(circle at 50% 45%, #3a1230, #12070f 70%); }
 .card-media.gem img { padding: 16%; filter: none; }
-.card-media.big img { padding: 2%; }
+.card-media.big { background: #000; }
+.card-media.big img { padding: 0; object-fit: cover; }
 
 /* titres des cartes : toujours sur une ligne, la taille suit la largeur de la carte */
 .card .title-sm { white-space: nowrap; font-size: min(3rem, 9.5cqi); }
@@ -472,7 +477,21 @@ html.light body::after { opacity: .04; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* projet précédent / suivant : le logo du projet en points apparaît au survol */
-.pn-img { background: none; border-radius: 0; opacity: 1; }
+/* logo grand (la carte peut le rogner) et penché (~28°), y compris une fois affiché au survol ; le Parthénon reste droit et à sa taille */
+.pn-img { background: none; border-radius: 0; opacity: 1; width: min(85%, 680px); }
+.pn-link.prev .pn-img { transform: translateY(-50%) rotate(28deg) scale(.92); }
+.pn-link.next .pn-img { transform: translateY(-50%) rotate(-28deg) scale(.92); }
+.pn-link.prev:hover .pn-img { transform: translateY(-50%) rotate(28deg) scale(1); }
+.pn-link.next:hover .pn-img { transform: translateY(-50%) rotate(-28deg) scale(1); }
+.pn-img:has([data-shape="parthenon"]) { transform: translateY(-50%) scale(.92) !important; }
+.pn-link:hover .pn-img:has([data-shape="parthenon"]) { transform: translateY(-50%) scale(1) !important; }
+/* collés au centre de la page (côté intérieur de chaque carte), pas au milieu de la carte */
+.pn-link.prev .pn-img { right: -14%; }
+.pn-link.next .pn-img { left: -14%; }
+.pn-img:has([data-shape="parthenon"]) { width: min(56%, 460px); }
+/* le Parthénon reste entier : pas de débord sur le bord de la carte */
+.pn-link.prev .pn-img:has([data-shape="parthenon"]) { right: 2%; }
+.pn-link.next .pn-img:has([data-shape="parthenon"]) { left: 2%; }
 .pn-img .dots { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pn-all b { font-size: 2rem; }
 
