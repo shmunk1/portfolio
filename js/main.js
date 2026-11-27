@@ -204,8 +204,27 @@
     curtain.classList.add('cover');
     setTimeout(() => { if (back) history.back(); else location.href = url.href; }, 600);
   });
-  // retour arrière depuis le cache du navigateur : la page ne doit pas rester couverte
-  addEventListener('pageshow', e => { if (e.persisted) { curtain.className = 'curtain'; } });
+  // retour arrière depuis le cache du navigateur : la page revient encore couverte, le rideau finit sa course
+  // (avant on le retirait d'un coup : seule la première moitié de l'animation se voyait)
+  addEventListener('pageshow', e => {
+    if (!e.persisted) return;
+    sessionStorage.removeItem('curtain');
+    if (curtain.classList.contains('cover')) curtain.classList.add('leave');
+    else curtain.className = 'curtain';
+  });
+
+  // ── Logo TE en couleur inversée (comme le curseur) ──────────────
+  // la barre fixe isole ses enfants du fond : le mode « différence » doit vivre hors d'elle. Le logo d'origine
+  // garde sa place (invisible), une copie fixe posée au même endroit est le vrai lien.
+  const logo = document.querySelector('.nav .nav-logo');
+  if (logo) {
+    const fx = logo.cloneNode(true);
+    fx.classList.add('nav-logo-fx');
+    document.body.append(fx);
+    logo.classList.add('nav-logo-ghost');
+    const place = () => { const r = logo.getBoundingClientRect(); fx.style.left = r.left + 'px'; fx.style.top = r.top + 'px'; };
+    place(); addEventListener('resize', place); document.fonts.ready.then(place);
+  }
 
   // ── Curseur : un point qui suit la souris et disparaît sur les boutons ─
   if (fine && !reduce) {
@@ -268,43 +287,44 @@
       w = cv.clientWidth; h = cv.clientHeight;
       cv.width = w * dpr; cv.height = h * dpr;
       const full = !!cv.closest('.pn-img'); // petit aperçu : le logo remplit tout le cadre, centré
-      gap = full ? 5 : shape === 'saturn' || shape === 'parthenon' || /^(img|inv):/.test(shape) ? (w < 700 ? 6 : 7) : (w < 700 ? 8 : 10);
+      gap = full ? 5 : shape === 'blackhole' ? (w < 700 ? 4 : 5) : shape === 'parthenon' || /^(img|inv):/.test(shape) ? (w < 700 ? 6 : 7) : (w < 700 ? 8 : 10);
       const off = document.createElement('canvas');
       off.width = w; off.height = h;
       const o = off.getContext('2d');
-      if (shape === 'saturn') {
-        // Saturne : la moitié arrière de l'anneau, la planète, puis la moitié avant
+      if (shape === 'blackhole') {
+        // trou noir façon Interstellar : anneau de lumière déviée autour de l'ombre, disque d'accrétion aplati
+        // qui passe devant, côté gauche plus lumineux (effet Doppler). Cadré comme l'image de référence : grand, à droite,
+        // un peu rogné par le bord, le disque traverse l'écran vers la gauche
         const small = w < 700;
-        const x = small ? w * .52 : w * .6, y = small ? h * .22 : h * .38;
-        const R = Math.min(w * (small ? .2 : .17), h * (small ? .13 : .26)), tilt = -.42, flat = .3;
-        const ring = (a0, a1) => {
+        const x = small ? w * .7 : w * .84, y = small ? h * .24 : h * .36;
+        const S = Math.min(w * (small ? .24 : .15), h * (small ? .12 : .28)), tilt = -.2, flat = .16;
+        const rnd = i => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; // pseudo-hasard fixe : mêmes stries à chaque rendu
+        // halo de lumière déviée (l'arrière du disque, ramené autour de l'ombre)
+        const halo = o.createRadialGradient(x, y, S, x, y, S * 1.75);
+        halo.addColorStop(0, '#fff'); halo.addColorStop(.18, 'rgba(255,255,255,.85)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+        o.fillStyle = halo; o.beginPath(); o.arc(x, y, S * 1.75, 0, 7); o.fill();
+        // disque d'accrétion : bandes concentriques d'intensité irrégulière (les stries)
+        const disk = (a0, a1) => {
           o.save(); o.translate(x, y); o.rotate(tilt); o.scale(1, flat);
-          // anneau intérieur (léger), anneau B (large et clair), division de Cassini (vide), anneau A
-          [[1.22, 1.4, .3], [1.45, 1.95, .75], [2.07, 2.35, .5]].forEach(([r0, r1, a]) => {
-            o.beginPath(); o.arc(0, 0, (r0 + r1) / 2 * R, a0, a1);
-            o.lineWidth = (r1 - r0) * R; o.strokeStyle = `rgba(255,255,255,${a})`; o.stroke();
-          });
+          for (let i = 0; i < 26; i++) {
+            const r = S * (1.12 + i * .14);
+            o.beginPath(); o.arc(0, 0, r, a0, a1);
+            o.lineWidth = S * .14; o.strokeStyle = `rgba(255,255,255,${(1 - i / 26) * (.35 + .65 * rnd(i + 1))})`; o.stroke();
+          }
           o.restore();
         };
-        ring(Math.PI, Math.PI * 2);
-        o.save();
-        o.beginPath(); o.arc(x, y, R, 0, 7); o.clip();
-        o.globalCompositeOperation = 'destination-out'; o.fillRect(x - R, y - R, R * 2, R * 2); // la planète cache l'anneau arrière
-        o.globalCompositeOperation = 'source-over';
-        const g = o.createRadialGradient(x - R * .35, y - R * .45, R * .1, x, y, R * 1.05);
-        g.addColorStop(0, '#fff'); g.addColorStop(.7, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,.45)');
-        o.fillStyle = g; o.fillRect(x - R, y - R, R * 2, R * 2);
-        // bandes de l'atmosphère, inclinées comme l'anneau
-        o.translate(x, y); o.rotate(tilt);
-        o.fillStyle = 'rgba(0,0,0,.25)';
-        [-.62, -.3, .05, .38].forEach((b, i) => o.fillRect(-R * 1.2, b * R, R * 2.4, R * (i % 2 ? .1 : .16)));
-        o.restore();
-        // un liseré vide autour de l'anneau avant : il se détache nettement de la planète
-        o.save(); o.translate(x, y); o.rotate(tilt); o.scale(1, flat);
+        disk(Math.PI, Math.PI * 2);
+        // l'ombre : un disque vide, cerné du fin anneau de photons
         o.globalCompositeOperation = 'destination-out';
-        o.beginPath(); o.arc(0, 0, 1.78 * R, 0, Math.PI); o.lineWidth = 1.3 * R; o.stroke();
-        o.restore();
-        ring(0, Math.PI);
+        o.beginPath(); o.arc(x, y, S, 0, 7); o.fill();
+        o.globalCompositeOperation = 'source-over';
+        o.strokeStyle = '#fff'; o.lineWidth = Math.max(2, S * .05); o.beginPath(); o.arc(x, y, S * 1.03, 0, 7); o.stroke();
+        disk(0, Math.PI);
+        // effet Doppler : la gauche (matière qui vient vers nous) plus lumineuse que la droite
+        const dop = o.createLinearGradient(x - S * 4.6, 0, x + S * 2, 0);
+        dop.addColorStop(0, '#fff'); dop.addColorStop(.45, '#fff'); dop.addColorStop(1, 'rgba(255,255,255,.45)');
+        o.globalCompositeOperation = 'destination-in'; o.fillStyle = dop; o.fillRect(0, 0, w, h);
+        o.globalCompositeOperation = 'source-over';
       } else if (shape === 'parthenon') {
         // temple grec : marches, colonnes cannelées, entablement et fronton
         const small = w < 700, bw = full ? Math.min(w * .92, h * .92 / .62) : w * (small ? .8 : .46), bh = bw * .62;
@@ -364,13 +384,13 @@
         const font = () => { o.font = `${size}px "Anton", Impact, sans-serif`; return o.measureText(shape); };
         let m = font();
         // menu : les chiffres remplissent tout le cadre (même hauteur que la liste)
-        const fit = cv.classList.contains('menu-num');
+        const fit = cv.matches('.menu-num, .footer-te'), left = cv.classList.contains('footer-te'); // footer : TE calé à gauche
         if (fit) { size *= Math.min(h * .97 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent), w * .98 / m.width); m = font(); }
-        o.textAlign = full ? 'center' : 'right'; o.textBaseline = fit ? 'alphabetic' : 'middle';
+        o.textAlign = full ? 'center' : left ? 'left' : 'right'; o.textBaseline = fit ? 'alphabetic' : 'middle';
         const g = o.createLinearGradient(0, h * .1, 0, h * .9);
         g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,.25)');
         o.fillStyle = g;
-        o.fillText(shape, full ? w / 2 : w * .98, fit ? (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 : h * .58);
+        o.fillText(shape, full ? w / 2 : left ? w * .01 : w * .98, fit ? (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 : h * .58);
       }
       const data = o.getImageData(0, 0, w, h).data;
       pts = [];
@@ -380,7 +400,7 @@
       }
       cv._n = pts.length;
       buckets = Array.from({ length: 8 }, () => []);
-      pts.forEach(p => { p.r = Math.pow(p.a, 1.4) * gap * .44; p.ph = p.ox * .012 + p.oy * .008; buckets[Math.min(7, p.a * 8 | 0)].push(p); });
+      pts.forEach(p => { p.r = Math.pow(p.a, shape === 'blackhole' ? 1 : 1.4) * gap * (shape === 'blackhole' ? .6 : .44); p.ph = p.ox * .012 + p.oy * .008; buckets[Math.min(7, p.a * 8 | 0)].push(p); });
     };
     let visible = true;
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);

@@ -15,5 +15,5 @@ Portfolio perso (marketing, UX/UI, product building), en recherche d'alternance 
 4. Ajouter les deux URL dans `sitemap.xml`, et mettre à jour les balises meta/og de la page.
 
 ## Règles
-- Garder le style existant (fond `#0b0b0b`, polices Anton / Inter / JetBrains Mono). Respecter `prefers-reduced-motion`.
+- Garder le style existant (fond `#0b0b0b`, polices Anton / Schibsted Grotesk / JetBrains Mono). Respecter `prefers-reduced-motion`.
 - Images en webp, texte alternatif sur chaque image.
