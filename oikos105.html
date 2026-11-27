@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OIKOS 105 — Thomas Eïto</title>
+  <meta name="description" content="OIKOS 105 — site vitrine d’un cabinet d’architecture d’intérieur : maquette Figma, temple animé en WebGL, immeuble 3D en Three.js. Projet en cours par Thomas Eïto." />
+  <meta name="theme-color" content="#0b0b0b" />
+  <link rel="canonical" href="https://shmunk1.github.io/portfolio/oikos105.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="Thomas Eïto — Portfolio" />
+  <meta property="og:title" content="OIKOS 105 — Thomas Eïto" />
+  <meta property="og:description" content="OIKOS 105 — site vitrine d’un cabinet d’architecture d’intérieur : maquette Figma, temple animé en WebGL, immeuble 3D en Three.js. Projet en cours par Thomas Eïto." />
+  <meta property="og:url" content="https://shmunk1.github.io/portfolio/oikos105.html" />
+  <meta property="og:image" content="https://shmunk1.github.io/portfolio/images/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/style.css" />
+  <script>(function(d,s){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduce');if(s.getItem('seen'))d.classList.add('seen');if(s.getItem('curtain'))d.classList.add('from-link');try{if(localStorage.getItem('theme')==='light')d.classList.add('light')}catch(e){}})(document.documentElement,sessionStorage)</script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <div class="curtain"></div>
+
+  <header class="nav">
+    <a href="index.html" class="nav-logo" aria-label="Accueil"><b>TE</b></a><a href="index.html#work" class="btn nav-back" data-back data-magnetic><span>← Retour</span></a>
+    <span class="nav-clock mono" aria-hidden="true"></span>
+    <button class="btn menu-btn" data-magnetic aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
+  </header>
+  <div class="menu" id="menu" aria-hidden="true">
+    <canvas class="dots menu-num" data-shape="TE" aria-hidden="true"></canvas>
+    <ol class="menu-list">
+        <li style="--i:0"><span class="mono">(01)</span><a href="index.html#parcours" data-num="01">Parcours</a><span class="menu-sub">Mes diplômes</span></li>
+        <li style="--i:1"><span class="mono">(02)</span><a href="index.html#work" data-num="02">Projets</a><span class="menu-sub">Ce que j’ai construit</span></li>
+        <li style="--i:2"><span class="mono">(03)</span><a href="index.html#about" data-num="03">À propos</a><span class="menu-sub">Qui je suis</span></li>
+        <li style="--i:3"><span class="mono">(04)</span><a href="index.html#skills" data-num="04">Compétences</a><span class="menu-sub">Ce que je sais faire</span></li>
+        <li style="--i:4"><span class="mono">(05)</span><a href="index.html#hobbies" data-num="05">Temps libre</a><span class="menu-sub">Musique et jeux</span></li>
+        <li style="--i:5"><span class="mono">(06)</span><a href="#contact" data-num="06">Contact</a><span class="menu-sub">Travaillons ensemble</span></li>
+    </ol>
+    <div class="menu-foot">
+      <span></span>
+      <div class="menu-social"><a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener" class="btn" data-magnetic><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a href="mailto:thomaseito@hotmail.com" class="btn" data-magnetic><span>Email</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="docs/CV.pdf" target="_blank" rel="noopener" class="btn" data-magnetic><span>CV</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+    </div>
+  </div>
+
+  <main id="top">
+    <section class="p-hero">
+      <canvas class="dots" data-shape="parthenon" aria-hidden="true"></canvas>
+      <p class="mono muted rv">Projet en cours · Web · 3D · Motion</p>
+      <h1 class="p-title" data-split>Oikos<br><span class="accent">105</span></h1>
+      <div class="p-meta rv"><div><span class="mono muted">Année</span><b>2026</b></div><div><span class="mono muted">Rôle</span><b>Maquette, dev, 3D, motion</b></div><div><span class="mono muted">Stack</span><b>JS natif · <span class="nw">Three.js</span> · Remotion</b></div><div><span class="mono muted">Statut</span><b>En développement</b></div></div>
+      <div class="p-actions rv"><a href="https://oikos105.shmunk.workers.dev/" target="_blank" rel="noopener" class="btn solid" data-magnetic><span>Voir la version de travail</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+    </section>
+
+    <section class="section">
+      <div class="p-intro">
+        <p class="lead rv">Le site vitrine d’un cabinet d’architecture d’intérieur à La Rochelle et sur l’Île de Ré. Une maquette Figma de 11 pages, puis un site où l’on entre par un temple grec et où les réalisations s’empilent dans un immeuble en 3D.</p>
+      </div>
+      <div class="facts"><div class="rv" style="--d:0"><h3 class="mono accent">Contexte</h3><p>Commande pour OIKOS 105, cabinet d’architecture d’intérieur : un site qui donne envie d’entrer, à l’image des lieux que le cabinet dessine.</p></div><div class="rv" style="--d:1"><h3 class="mono accent">Mon rôle</h3><p>Maquette Figma, direction des animations, développement de toutes les pages, scènes 3D et animation du logo.</p></div><div class="rv" style="--d:2"><h3 class="mono accent">Où j’en suis</h3><p>Maquette terminée, développement bien avancé. Reste à intégrer les vrais projets (textes et photos) avant la mise en ligne officielle.</p></div></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title" data-split>La <span class="accent">stack</span></h2>
+      </div>
+      <div class="stack">
+        <div class="rv" style="--d:0"><span class="mono accent">Front</span><b>HTML, CSS, JavaScript natif</b><p>Sans compilation : 9 pages (accueil, services, réalisations, projet, à propos, vie de l’agence, contact, mentions, confidentialité).</p></div>
+        <div class="rv" style="--d:1"><span class="mono accent">3D</span><b><span class="nw">Three.js</span> (WebGL)</b><p>L’immeuble des réalisations et ses intérieurs ; la librairie est hébergée sur le site, sans CDN externe.</p></div>
+        <div class="rv" style="--d:2"><span class="mono accent">Shaders</span><b>WebGL sur mesure</b><p>Le temple « vivant » : houle de la mer, vent dans les arbustes et révélation de l’image comme une encre.</p></div>
+        <div class="rv" style="--d:0"><span class="mono accent">Motion</span><b>Remotion (React, TypeScript)</b><p>L’animation du logo (intro et outro) générée par code, aux couleurs de la charte.</p></div>
+        <div class="rv" style="--d:1"><span class="mono accent">Hébergement</span><b>Cloudflare Workers</b><p>Site statique, page 404 personnalisée, et site masqué aux moteurs de recherche pendant la construction.</p></div>
+        <div class="rv" style="--d:2"><span class="mono accent">Design</span><b>Figma</b><p>Maquette complète de 11 pages, validée avant le développement.</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title" data-split>Ce que fait le <span class="accent">site</span></h2>
+      </div>
+      <ol class="feats">
+        <li class="rv"><h3>Entrée par le temple</h3><p>Chaque entrée du temple mène à une page du site ; au survol, les lettres se brouillent puis se posent sur le bon mot, et un clic ouvre la page dans un fondu blanc.</p></li>
+        <li class="rv"><h3>Temple vivant</h3><p>Les images sont redessinées en WebGL : apparition par un bord organique, houle et reflets sur la mer, rafales de vent dans les arbustes. Sans WebGL ou avec les animations réduites, l’image reste fixe.</p></li>
+        <li class="rv"><h3>Parallaxe</h3><p>Ciel, mer et temple bougent à des profondeurs différentes, avec la souris ou en inclinant le téléphone.</p></li>
+        <li class="rv"><h3>Immeuble des réalisations</h3><p>Un étage = un projet. Chaque étage est meublé (boutique, bureaux, salon, cuisine, hôtel, restaurant, bibliothèque, galerie) ; au survol, ses plafonniers s’allument, et la caméra descend la façade au défilement. Les vues sont précalculées pour rester fluides sur les petits ordinateurs.</p></li>
+        <li class="rv"><h3>Pages projet générées</h3><p>Une seule page modèle <span class="nw">(projet.html?etage=3)</span> remplie à partir d’un fichier de données.</p></li>
+        <li class="rv"><h3>Contact et <span class="nw">rendez-vous</span></h3><p>Vérification des champs en direct, calendrier des jours ouvrés sur 3 mois, questions fréquentes en accordéon et listes déroulantes sur mesure.</p></li>
+        <li class="rv"><h3>Détails de mise en page</h3><p>Titres révélés mot par mot, parallaxe douce sur les photos, rideau entre les pages, visionneuse plein écran, <span class="nw">pêle-mêle</span> aux colonnes qui défilent à des vitesses différentes.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title" data-split>Le projet en <span class="accent">images</span></h2>
+      </div>
+      <div class="shots">
+        <div class="shot">
+          <div class="shot-media clip-in"><video src="images/oikos105/temple.mp4" poster="images/oikos105/temple.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Page d’entrée du site OIKOS 105"></video></div>
+          <div class="rv"><span class="mono accent">Site</span><h3 class="title-sm">Page d’entrée</h3><p>Le temple sur sa falaise : chaque entrée entre les colonnes ouvre une partie du site.</p></div>
+        </div>
+        <div class="shot">
+          <div class="shot-media clip-in"><img class="zoom" src="images/oikos105/apercu.webp" width="1440" height="810" alt="Maquette Figma de la page d’accueil du site OIKOS 105" loading="lazy" /></div>
+          <div class="rv"><span class="mono accent">Figma</span><h3 class="title-sm">Maquette</h3><p>La maquette Figma de 11 pages, base de tout le développement.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="pn" aria-label="Autres projets">
+      <a class="pn-link prev" href="yeat-archive.html"><span class="mono muted">← Projet précédent</span><span class="pn-name"><span class="nw">YEAT.ARCHIVE</span></span><span class="pn-img" aria-hidden="true"><canvas class="dots" data-shape="img:images/yeat.archive/cloche.png"></canvas></span></a>
+      <a class="pn-all" href="index.html#work" aria-label="Tous les projets" data-magnetic><b>02 / 06</b></a>
+      <a class="pn-link next" href="saint-archive.html"><span class="mono muted">Projet suivant →</span><span class="pn-name"><span class="nw">1300SAINT.ARCHIVE</span></span><span class="pn-img" aria-hidden="true"><canvas class="dots" data-shape="img:images/saint.archive/croix.png"></canvas></span></a>
+    </nav>
+  </main>
+
+  <section class="contact" id="contact">
+    <h2 class="contact-big split-wrap"><span data-split>Travaillons</span><span class="accent" data-split>ensemble</span></h2>
+    <div class="contact-row rv">
+      <a href="mailto:thomaseito@hotmail.com" class="btn solid" data-magnetic><span><span class="nw">thomaseito@hotmail.com</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener" class="btn" data-magnetic><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      <a href="docs/CV.pdf" target="_blank" rel="noopener" class="btn" data-magnetic><span>Mon CV</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+    </div>
+    <footer class="footer mono muted">
+      <span>© 2026 Thomas Eïto</span>
+      <a href="#top">Haut de page ↑</a>
+    </footer>
+  </section>
+  <div class="dock">
+    <div class="dock-seg" role="group" aria-label="Thème"><button data-theme="dark" data-magnetic>Sombre</button><button data-theme="light" data-magnetic>Clair</button></div>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <div class="dock-seg" role="group" aria-label="Langue"><a href="oikos105.html" hreflang="fr" lang="fr" class="lang-fr" data-magnetic>FR</a><a href="en/oikos105.html" hreflang="en" lang="en" class="lang-en" data-magnetic>EN</a></div>
+  </div>
+</body>
+</html>

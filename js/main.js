@@ -1,202 +1,553 @@
-// Script partagé par toutes les pages
-const root = document.documentElement;
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(pointer: fine)').matches;
-
-// ── Préférences ──────────────────────────────────
-const PREFS_KEY = 'portfolio-prefs';
-function loadPrefs() {
-  try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch { return {}; }
-}
-function savePref(key, value) {
-  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ ...loadPrefs(), [key]: value })); } catch {}
-}
-const prefs = loadPrefs();
-
-// ── Protection du contenu : pas de clic droit, de sélection, de copie ni de glisser-déposer ─
-['contextmenu', 'selectstart', 'copy', 'cut', 'dragstart'].forEach(type =>
-  document.addEventListener(type, e => e.preventDefault()));
-
-// ── Curseur personnalisé (souris uniquement) ─────
-let cursor = null;
-function setCursor(on) {
-  root.classList.toggle('cursor-on', on);
-  cursor.hidden = !on;
-}
-if (finePointer) {
-  cursor = document.createElement('div');
-  cursor.id = 'cursor';
-  cursor.innerHTML = '<div class="ring"></div><div class="dot"></div>';
-  document.body.append(cursor);
-  const dot = cursor.querySelector('.dot'), ring = cursor.querySelector('.ring');
-  let mx = -200, my = -200, rx = -200, ry = -200;
-  dot.style.left = dot.style.top = '-200px';
-  // Sur la barre de défilement, le navigateur reprend sa flèche et n'envoie plus rien pendant
-  // le glisser : on masque le curseur rond plutôt que de le laisser figé à côté
-  const onScrollbar = e => e.clientX >= root.clientWidth || e.clientY >= root.clientHeight;
-  const hideCursor = () => cursor.classList.add('out');
-  document.addEventListener('mousedown', e => { if (onScrollbar(e)) hideCursor(); });
-  document.addEventListener('mousemove', e => {
-    if (onScrollbar(e)) return hideCursor();
-    mx = e.clientX; my = e.clientY;
-    // Retour dans la page : l'anneau repart de la souris au lieu de traverser l'écran
-    if (cursor.classList.contains('out')) { rx = mx; ry = my; cursor.classList.remove('out'); }
-    dot.style.left = mx + 'px'; dot.style.top = my + 'px';
-  });
-  (function animRing() {
-    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
-    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-    requestAnimationFrame(animRing);
+// Thomas Eïto — portfolio : script commun à toutes les pages (aucune dépendance).
+(() => {
+  const html = document.documentElement;
+  const reduce = html.classList.contains('reduce');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const EN = html.lang === 'en';
+  const T = (fr, en) => (EN ? en : fr);
+  // couleur des points = couleur du texte (change avec le mode clair)
+  let ink = getComputedStyle(html).getPropertyValue('--text').trim();
+  const mouse = { x: innerWidth / 2, y: innerHeight / 2, in: false };
+  addEventListener('pointermove', e => {
+    const now = performance.now(), dt = Math.max(now - (mouse.t || now - 16), 1);
+    mouse.vx = (e.clientX - mouse.x) / dt; mouse.vy = (e.clientY - mouse.y) / dt;
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.t = now; mouse.in = true;
+  }, { passive: true });
+  // un lecteur intégré (Spotify) ne renvoie aucun évènement à la page quand la souris y entre :
+  // si la page ne reçoit plus rien alors que la souris filait vers le lecteur, on considère qu'elle y est entrée
+  (function watchFrames() {
+    requestAnimationFrame(watchFrames);
+    if (!mouse.in || performance.now() - mouse.t < 50) return;
+    const px = mouse.x + (mouse.vx || 0) * 60, py = mouse.y + (mouse.vy || 0) * 60;
+    for (const f of document.querySelectorAll('iframe')) {
+      const r = f.getBoundingClientRect();
+      if (px >= r.left - 2 && px <= r.right + 2 && py >= r.top - 2 && py <= r.bottom + 2) { mouse.in = false; break; }
+    }
   })();
-  // La souris quitte la fenêtre : le curseur disparaît au lieu de rester figé au bord
-  document.addEventListener('mouseout', e => { if (!e.relatedTarget) hideCursor(); });
-  window.addEventListener('blur', hideCursor);
-  const HOVERABLE = 'a, button, label, .chip, .zoomable';
-  document.addEventListener('mouseover', e => {
-    document.body.classList.toggle('cursor-hover', !!e.target.closest(HOVERABLE));
+  document.addEventListener('pointerleave', () => { mouse.in = false; });
+  // un lecteur intégré (Spotify) prend la souris : le curseur du site disparaît, il revient dès qu'on ressort
+  document.addEventListener('mouseout', e => { if (!e.relatedTarget) mouse.in = false; });
+  document.addEventListener('mouseover', e => { if (e.target.tagName === 'IFRAME') mouse.in = false; });
+
+  // ── Protection : pas de clic droit ni de glisser d'image ─────
+  addEventListener('contextmenu', e => e.preventDefault());
+  addEventListener('dragstart', e => e.preventDefault());
+
+  // ── Titres découpés en lettres (animées ligne par ligne) ─────
+  // <h1 data-split>Ligne 1<br>Ligne 2</h1> : chaque <br> = une ligne masquée
+  $$('[data-split]').forEach(el => {
+    const label = el.textContent.replace(/\s+/g, ' ').trim();
+    let i = 0;
+    const lines = el.innerHTML.split(/<br\s*\/?>/i);
+    el.innerHTML = lines.map(l => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = l;
+      const out = [...tmp.childNodes].map(n => {
+        // un mot = un bloc insécable ; on ne passe à la ligne qu'entre deux mots
+        const chars = n.textContent.split(/( +)/).map(wd => /^ +$/.test(wd) ? ' ' : wd ? `<span class="wd">${[...wd].map(c => `<span class="ch" style="--i:${i++}">${c}</span>`).join('')}</span>` : '').join('');
+        return n.nodeType === 1 ? `<span class="${n.className}">${chars}</span>` : chars;
+      }).join('');
+      return `<span class="ln" aria-hidden="true">${out}</span>`;
+    }).join('');
+    el.setAttribute('aria-label', label);
+    el.classList.add('split');
   });
-  setCursor(!prefs.cursorOff);
-}
 
-// ── Apparition au scroll ─────────────────────────
-const revealObserver = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); }
+  // ── Titres pleine largeur : la taille s'ajuste pour remplir exactement la ligne ─
+  const fit = () => $$('[data-fit]').forEach(el => {
+    el.style.fontSize = '100px';
+    el.style.fontSize = 100 * el.parentElement.clientWidth / el.scrollWidth + 'px';
   });
-}, { threshold: 0.1 });
-document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+  document.fonts.ready.then(fit);
+  addEventListener('resize', fit);
 
-// ── Vidéos de démo : lecture seulement quand visibles ─
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const videoObserver = new IntersectionObserver(entries => {
-    entries.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause());
-  }, { threshold: 0.3 });
-  document.querySelectorAll('video[loop]').forEach(v => videoObserver.observe(v));
-}
+  // ── Apparition au défilement ─────────────────────────────────
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -12% 0px' });
+  const watch = () => $$('.rv, .split:not([data-hold]), .line-in, .clip-in').forEach(el => io.observe(el));
 
-// ── Nav réduite au scroll + bouton retour en haut ─
-const nav = document.querySelector('nav');
-document.body.insertAdjacentHTML('beforeend', `
-  <button id="back-top" aria-label="Retour en haut"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></button>
-  <button id="settings-btn" aria-label="Préférences" aria-expanded="false" aria-controls="settings-panel"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-  <div id="settings-panel">
-    <div class="settings-title">Préférences</div>
-    ${finePointer ? '<div class="settings-row"><label for="cursor-toggle">Curseur personnalisé</label><span class="toggle"><input type="checkbox" id="cursor-toggle"><span class="toggle-slider"></span></span></div>' : ''}
-    <div class="settings-row"><label for="light-toggle">Mode clair</label><span class="toggle"><input type="checkbox" id="light-toggle"><span class="toggle-slider"></span></span></div>
-  </div>`);
+  // ── Préchargement (accueil) : compteur 000 → 100 puis le panneau remonte ─
+  const loader = document.querySelector('.loader');
+  const start = () => { $$('[data-hold]').forEach(el => el.classList.add('in')); watch(); };
+  if (loader && !html.classList.contains('seen') && !reduce) {
+    const count = loader.querySelector('.loader-count');
+    const t0 = performance.now(), MIN = 1900;
+    let loaded = false;
+    Promise.all([document.fonts.ready, new Promise(r => addEventListener('load', r, { once: true }))]).then(() => { loaded = true; });
+    setTimeout(() => { loaded = true; }, 5000); // ne jamais bloquer le visiteur
+    (function tick(now) {
+      let p = Math.min((now - t0) / MIN, 1);
+      if (!loaded) p = Math.min(p, .9);
+      const v = Math.round((1 - Math.pow(1 - p, 3)) * 100);
+      count.textContent = count.dataset.text = String(v).padStart(3, '0');
+      loader.style.setProperty('--p', v / 100);
+      if (v < 100) return requestAnimationFrame(tick);
+      sessionStorage.setItem('seen', '1');
+      setTimeout(() => { loader.classList.add('done'); setTimeout(start, 350); }, 250);
+    })(t0);
+  } else setTimeout(start, html.classList.contains('from-link') ? 350 : 0);
 
-const backTop = document.getElementById('back-top');
-window.addEventListener('scroll', () => {
-  nav.classList.toggle('scrolled', scrollY > 60);
-  backTop.classList.toggle('visible', scrollY > 350);
-}, { passive: true });
-backTop.addEventListener('click', () => scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' }));
-
-// ── Panneau de préférences ───────────────────────
-const settingsBtn = document.getElementById('settings-btn');
-const settingsPanel = document.getElementById('settings-panel');
-function togglePanel(open) {
-  settingsPanel.classList.toggle('open', open);
-  settingsBtn.setAttribute('aria-expanded', open);
-}
-settingsBtn.addEventListener('click', e => {
-  e.stopPropagation();
-  togglePanel(!settingsPanel.classList.contains('open'));
-});
-document.addEventListener('click', e => { if (!settingsPanel.contains(e.target)) togglePanel(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') togglePanel(false); });
-
-const lightToggle = document.getElementById('light-toggle');
-lightToggle.checked = root.classList.contains('light');
-lightToggle.addEventListener('change', () => {
-  root.classList.toggle('light', lightToggle.checked);
-  savePref('light', lightToggle.checked);
-});
-// Sans choix enregistré, le thème suit celui du système, même s'il change en cours de visite
-matchMedia('(prefers-color-scheme: light)').addEventListener('change', e => {
-  if (loadPrefs().light !== undefined) return;
-  root.classList.toggle('light', e.matches);
-  lightToggle.checked = e.matches;
-});
-const cursorToggle = document.getElementById('cursor-toggle');
-if (cursorToggle) {
-  cursorToggle.checked = !prefs.cursorOff;
-  cursorToggle.addEventListener('change', () => {
-    setCursor(cursorToggle.checked);
-    savePref('cursorOff', !cursorToggle.checked);
-  });
-}
-
-// ── Transition entre pages ───────────────────────
-document.addEventListener('click', e => {
-  const link = e.target.closest('a[href]');
-  if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0 || reducedMotion) return;
-  const href = link.getAttribute('href');
-  if (/^(#|https?:|mailto:|tel:)/.test(href) || link.target || link.hasAttribute('download')) return;
-  e.preventDefault();
-  document.body.classList.add('page-out');
-  setTimeout(() => { location.href = href; }, 230);
-});
-// Le bouton « retour » peut restaurer la page telle qu'on l'a quittée, donc masquée
-window.addEventListener('pageshow', () => document.body.classList.remove('page-out'));
-
-// ── Inclinaison des cartes projet ────────────────
-if (finePointer && !reducedMotion) {
-  document.querySelectorAll('.project-card:not(.wip)').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const r = card.getBoundingClientRect();
-      const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
-      card.style.transform = `perspective(800px) rotateX(${-(y / r.height) * 8}deg) rotateY(${(x / r.width) * 8}deg) translateY(-6px)`;
-    });
-    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
-  });
-}
-
-// ── Lightbox ─────────────────────────────────────
-const zoomables = [...document.querySelectorAll('.visuel-img-wrap, .post-item')].filter(z => z.querySelector('img'));
-if (zoomables.length) {
-  document.body.insertAdjacentHTML('beforeend', `
-    <dialog id="lightbox" aria-label="Image agrandie">
-      <button id="lightbox-close" aria-label="Fermer">✕</button>
-      <button id="lightbox-prev" aria-label="Image précédente"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <img id="lightbox-img" alt="" />
-      <button id="lightbox-next" aria-label="Image suivante"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
-    </dialog>`);
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImg = document.getElementById('lightbox-img');
-  const images = zoomables.map(z => z.querySelector('img'));
-  let current = 0;
-
-  const show = i => {
-    current = (i + images.length) % images.length;
-    lightboxImg.src = images[current].src;
-    lightboxImg.alt = images[current].alt;
-  };
-  const open = i => {
-    show(i);
-    lightbox.showModal();
-    // Un <dialog> passe au-dessus de tout : le curseur doit le suivre pour rester visible
-    if (cursor) lightbox.append(cursor);
+  // ── Défilement animé vers les ancres (lent au départ et à l'arrivée) ─
+  let scrollAnim;
+  const stopScroll = () => cancelAnimationFrame(scrollAnim);
+  addEventListener('wheel', stopScroll, { passive: true });     // la molette ou le doigt reprend la main
+  addEventListener('touchstart', stopScroll, { passive: true });
+  const scrollToY = y => {
+    stopScroll();
+    if (reduce) return scrollTo(0, y);
+    const from = scrollY, d = y - from, dur = Math.min(1800, 700 + Math.abs(d) * .25), t0 = performance.now();
+    const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const step = now => {
+      const t = Math.min((now - t0) / dur, 1);
+      scrollTo(0, from + d * ease(t));
+      if (t < 1) scrollAnim = requestAnimationFrame(step);
+    };
+    scrollAnim = requestAnimationFrame(step);
   };
 
-  zoomables.forEach((z, i) => {
-    z.classList.add('zoomable');
-    z.tabIndex = 0;
-    z.setAttribute('role', 'button');
-    z.setAttribute('aria-label', `Agrandir : ${images[i].alt}`);
-    z.addEventListener('click', () => open(i));
-    z.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); }
+  // ── Menu plein écran ─────────────────────────────────────────
+  const menu = document.querySelector('.menu'), menuBtn = document.querySelector('.menu-btn');
+  if (menu && menuBtn) {
+    const num = menu.querySelector('.menu-num');
+    const setNum = t => { if (num.dataset.shape !== t) { num.dataset.shape = t; num.rebuild && num.rebuild(); } };
+    const toggleMenu = open => {
+      menu.classList.toggle('open', open);
+      html.classList.toggle('menu-open', open);
+      menu.setAttribute('aria-hidden', !open);
+      menuBtn.setAttribute('aria-expanded', open);
+      menuBtn.querySelector('span').textContent = open ? T('Fermer', 'Close') : 'Menu';
+      if (open) { setNum('TE'); num.rebuild && num.rebuild(); }
+    };
+    menuBtn.addEventListener('click', () => toggleMenu(!menu.classList.contains('open')));
+    addEventListener('keydown', e => { if (e.key === 'Escape') toggleMenu(false); });
+    $$('.menu-list li', menu).forEach(li => {
+      const a = li.querySelector('a');
+      a.addEventListener('pointerenter', () => { menu.classList.add('hovering'); li.classList.add('on'); setNum(a.dataset.num); });
+      a.addEventListener('pointerleave', () => { menu.classList.remove('hovering'); li.classList.remove('on'); });
+      a.addEventListener('click', () => toggleMenu(false));
+    });
+  }
+
+  // ── Retour à la même position après un changement de langue ─
+  const langPos = sessionStorage.getItem('lang-pos');
+  if (langPos) {
+    sessionStorage.removeItem('lang-pos');
+    history.scrollRestoration = 'manual';
+    const [i, f] = JSON.parse(langPos);
+    const go = () => { const b = $$('main > *, body > .contact')[i]; if (b) scrollTo(0, b.getBoundingClientRect().top + scrollY + f * b.offsetHeight); };
+    go(); document.fonts.ready.then(go); addEventListener('load', () => setTimeout(go, 50));
+  }
+
+  // ── Défilement doux à la molette : la page glisse puis ralentit, et rebondit un peu tout en haut / tout en bas ─
+  if (fine && !reduce) {
+    let target = scrollY, cur = scrollY, over = 0, running = false;
+    const layers = () => $$('main, body > .contact');
+    const maxY = () => document.documentElement.scrollHeight - innerHeight;
+    const loop = () => {
+      cur += (target - cur) * .11;
+      over *= .86; // le dépassement revient doucement à zéro
+      if (Math.abs(target - cur) < .4) cur = target;
+      if (Math.abs(over) < .3) over = 0;
+      scrollTo(0, cur);
+      layers().forEach(l => { l.style.transform = over ? `translate3d(0, ${-over}px, 0)` : ''; });
+      if (cur !== target || over) requestAnimationFrame(loop); else running = false;
+    };
+    addEventListener('wheel', e => {
+      if (e.ctrlKey || html.classList.contains('menu-open') || e.target.closest('iframe, select')) return;
+      e.preventDefault();
+      if (!running) { target = cur = scrollY; }
+      const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
+      const next = target + d, m = maxY();
+      if ((next < 0 && target <= 0) || (next > m && target >= m)) {
+        // déjà au bout : petit dépassement amorti, limité à 90 px
+        over = Math.max(-90, Math.min(90, over + d * .25 * (1 - Math.abs(over) / 90)));
+      }
+      target = Math.max(0, Math.min(m, next));
+      if (!running) { running = true; requestAnimationFrame(loop); }
+    }, { passive: false });
+    // clavier, barre de défilement ou ancre : on repart de la position réelle
+    addEventListener('scroll', () => { if (!running) target = cur = scrollY; }, { passive: true });
+  }
+
+  // ── Rideau entre les pages du portfolio ──────────────────────
+  const curtain = document.querySelector('.curtain');
+  if (html.classList.contains('from-link')) {
+    sessionStorage.removeItem('curtain');
+    requestAnimationFrame(() => requestAnimationFrame(() => curtain.classList.add('leave')));
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]');
+    if (!a || reduce || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    const url = new URL(a.href, location.href);
+    if (url.origin === location.origin && url.pathname === location.pathname && url.hash) {
+      const target = url.hash === '#top' ? document.body : document.querySelector(url.hash);
+      if (!target) return;
+      e.preventDefault();
+      scrollToY(target === document.body ? 0 : target.getBoundingClientRect().top + scrollY);
+      return;
+    }
+    if (url.origin !== location.origin || !url.pathname.endsWith('.html') && !url.pathname.endsWith('/') || url.href.split('#')[0] === location.href.split('#')[0]) return;
+    e.preventDefault();
+    sessionStorage.setItem('curtain', '1');
+    // FR <-> EN : on retrouve la même section, au même endroit, sur la page traduite
+    if (a.closest('.dock-seg')) {
+      const blocks = $$('main > *, body > .contact');
+      const i = blocks.findIndex(b => b.getBoundingClientRect().bottom > 0);
+      const b = blocks[i];
+      if (b) sessionStorage.setItem('lang-pos', JSON.stringify([i, -b.getBoundingClientRect().top / b.offsetHeight]));
+    }
+    // bouton retour : revient à la page précédente du portfolio si on en vient, sinon à la liste des projets
+    const back = a.hasAttribute('data-back') && document.referrer.startsWith(location.origin) && history.length > 1;
+    curtain.classList.remove('leave');
+    curtain.classList.add('cover');
+    setTimeout(() => { if (back) history.back(); else location.href = url.href; }, 600);
+  });
+  // retour arrière depuis le cache du navigateur : la page ne doit pas rester couverte
+  addEventListener('pageshow', e => { if (e.persisted) { curtain.className = 'curtain'; } });
+
+  // ── Curseur : un point qui suit la souris et disparaît sur les boutons ─
+  if (fine && !reduce) {
+    html.classList.add('has-cursor');
+    const c = document.createElement('div');
+    c.className = 'cursor';
+    document.body.append(c);
+    let cx = mouse.x, cy = mouse.y;
+    (function loop() {
+      cx += (mouse.x - cx) * .22; cy += (mouse.y - cy) * .22;
+      c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+      c.classList.toggle('on', mouse.in);
+      requestAnimationFrame(loop);
+    })();
+    document.addEventListener('pointerover', e => {
+      c.classList.toggle('hide', !!e.target.closest('[data-magnetic]'));
+    });
+  }
+
+  // ── Boutons aimantés : le remplissage part de là où la souris entre ─
+  $$('[data-magnetic]').forEach(b => {
+    const inner = b.querySelector('span');
+    const pos = e => {
+      const r = b.getBoundingClientRect();
+      b.style.setProperty('--x', e.clientX - r.left + 'px');
+      b.style.setProperty('--y', e.clientY - r.top + 'px');
+      return r;
+    };
+    b.addEventListener('pointerenter', e => { pos(e); b.classList.add('hover'); });
+    b.addEventListener('pointermove', e => {
+      if (!fine || reduce) return;
+      const r = b.getBoundingClientRect();
+      const dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+      b.style.transform = `translate(${dx * .25}px, ${dy * .35}px)`;
+      if (inner) inner.style.transform = `translate(${dx * .12}px, ${dy * .18}px)`;
+    });
+    b.addEventListener('pointerleave', e => {
+      pos(e); b.classList.remove('hover');
+      b.style.transform = '';
+      if (inner) inner.style.transform = '';
     });
   });
 
-  document.getElementById('lightbox-close').addEventListener('click', () => lightbox.close());
-  document.getElementById('lightbox-prev').addEventListener('click', () => show(current - 1));
-  document.getElementById('lightbox-next').addEventListener('click', () => show(current + 1));
-  lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.close(); });
-  lightbox.addEventListener('close', () => { if (cursor) document.body.append(cursor); });
-  lightbox.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') show(current - 1);
-    if (e.key === 'ArrowRight') show(current + 1);
+  // ── Formes en points (trame) qui s'écartent de la souris ─────
+  // <canvas class="dots" data-shape="circle"> ou data-shape="TEXTE"
+  // images des formes : chemins relatifs à la racine du site (même depuis /en/)
+  const root = new URL('..', document.querySelector('script[src$="main.js"]').src);
+  const imgs = {}, loading = {};
+  const loadImg = src => loading[src] || (loading[src] = new Promise(r => {
+    const im = new Image();
+    im.onload = () => { imgs[src] = im; r(); };
+    im.src = new URL(src, root).href;
+  }));
+  $$('canvas.dots').forEach(cv => {
+    const ctx = cv.getContext('2d');
+    let pts = [], buckets = [], w, h, dpr, gap;
+    const build = () => {
+      const shape = cv.dataset.shape || 'circle';
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      w = cv.clientWidth; h = cv.clientHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      const full = !!cv.closest('.pn-img'); // petit aperçu : le logo remplit tout le cadre, centré
+      gap = full ? 5 : shape === 'saturn' || shape === 'parthenon' || /^(img|inv):/.test(shape) ? (w < 700 ? 6 : 7) : (w < 700 ? 8 : 10);
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const o = off.getContext('2d');
+      if (shape === 'saturn') {
+        // Saturne : la moitié arrière de l'anneau, la planète, puis la moitié avant
+        const small = w < 700;
+        const x = small ? w * .52 : w * .68, y = small ? h * .2 : h * .36;
+        const R = Math.min(w * (small ? .16 : .13), h * (small ? .1 : .2)), tilt = -.22, flat = .3;
+        const ring = (a0, a1) => {
+          o.save(); o.translate(x, y); o.rotate(tilt); o.scale(1, flat);
+          // anneau intérieur (léger), anneau B (large et clair), division de Cassini (vide), anneau A
+          [[1.22, 1.4, .3], [1.45, 1.95, .75], [2.07, 2.35, .5]].forEach(([r0, r1, a]) => {
+            o.beginPath(); o.arc(0, 0, (r0 + r1) / 2 * R, a0, a1);
+            o.lineWidth = (r1 - r0) * R; o.strokeStyle = `rgba(255,255,255,${a})`; o.stroke();
+          });
+          o.restore();
+        };
+        ring(Math.PI, Math.PI * 2);
+        o.save();
+        o.beginPath(); o.arc(x, y, R, 0, 7); o.clip();
+        o.globalCompositeOperation = 'destination-out'; o.fillRect(x - R, y - R, R * 2, R * 2); // la planète cache l'anneau arrière
+        o.globalCompositeOperation = 'source-over';
+        const g = o.createRadialGradient(x - R * .35, y - R * .45, R * .1, x, y, R * 1.05);
+        g.addColorStop(0, '#fff'); g.addColorStop(.7, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,.45)');
+        o.fillStyle = g; o.fillRect(x - R, y - R, R * 2, R * 2);
+        // bandes de l'atmosphère, inclinées comme l'anneau
+        o.translate(x, y); o.rotate(tilt);
+        o.fillStyle = 'rgba(0,0,0,.25)';
+        [-.62, -.3, .05, .38].forEach((b, i) => o.fillRect(-R * 1.2, b * R, R * 2.4, R * (i % 2 ? .1 : .16)));
+        o.restore();
+        // un liseré vide autour de l'anneau avant : il se détache nettement de la planète
+        o.save(); o.translate(x, y); o.rotate(tilt); o.scale(1, flat);
+        o.globalCompositeOperation = 'destination-out';
+        o.beginPath(); o.arc(0, 0, 1.78 * R, 0, Math.PI); o.lineWidth = 1.3 * R; o.stroke();
+        o.restore();
+        ring(0, Math.PI);
+      } else if (shape === 'parthenon') {
+        // temple grec : marches, colonnes cannelées, entablement et fronton
+        const small = w < 700, bw = full ? Math.min(w * .92, h * .92 / .62) : w * (small ? .8 : .46), bh = bw * .62;
+        const x0 = small || full ? (w - bw) / 2 : w * .97 - bw, y0 = full ? (h - bh) / 2 : h * (small ? .3 : .5) - bh / 2;
+        const col = (x, y, cw, ch) => {
+          const g = o.createLinearGradient(x, 0, x + cw, 0);
+          g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(.35, '#fff'); g.addColorStop(1, 'rgba(255,255,255,.3)');
+          o.fillStyle = g; o.fillRect(x, y, cw, ch);
+        };
+        o.fillStyle = '#fff';
+        // fronton
+        o.beginPath(); o.moveTo(x0 + bw * .02, y0 + bh * .24); o.lineTo(x0 + bw / 2, y0); o.lineTo(x0 + bw * .98, y0 + bh * .24); o.closePath(); o.fill();
+        o.globalCompositeOperation = 'destination-out';
+        o.beginPath(); o.moveTo(x0 + bw * .1, y0 + bh * .215); o.lineTo(x0 + bw / 2, y0 + bh * .05); o.lineTo(x0 + bw * .9, y0 + bh * .215); o.closePath();
+        o.globalAlpha = .55; o.fill(); o.globalAlpha = 1;
+        o.globalCompositeOperation = 'source-over';
+        // entablement (architrave + frise à triglyphes)
+        o.fillRect(x0, y0 + bh * .25, bw, bh * .05);
+        o.fillStyle = 'rgba(255,255,255,.7)'; o.fillRect(x0 + bw * .01, y0 + bh * .31, bw * .98, bh * .06);
+        o.fillStyle = '#fff';
+        for (let i = 0; i < 16; i++) o.fillRect(x0 + bw * (.02 + i * .061), y0 + bh * .31, bw * .022, bh * .06);
+        o.fillRect(x0 + bw * .01, y0 + bh * .375, bw * .98, bh * .035);
+        // colonnes
+        const n = 8, cw = bw * .062, top = y0 + bh * .42, ch = bh * .43;
+        for (let i = 0; i < n; i++) {
+          const x = x0 + bw * .05 + i * (bw * .9 - cw) / (n - 1);
+          o.fillStyle = '#fff'; o.fillRect(x - cw * .15, top, cw * 1.3, bh * .02);
+          col(x, top + bh * .02, cw, ch);
+        }
+        // marches
+        o.fillStyle = '#fff';
+        [[.02, .87, .04], [0, .915, .04], [-.02, .96, .04]].forEach(([dx, yy, hh]) => o.fillRect(x0 + bw * dx, y0 + bh * yy, bw * (1 - dx * 2), bh * hh));
+      } else if (/^(img|inv):/.test(shape)) {
+        // une image (logo) convertie en trame : le clair devient des points (inv: le sombre, pour un logo sur fond blanc)
+        const src = shape.slice(4), im = imgs[src];
+        if (!im) { loadImg(src).then(build); return; }
+        const small = w < 700, bw = full ? w * .9 : w * (small ? .7 : .4), bh = full ? h * .9 : h * (small ? .42 : .78);
+        const k = Math.min(bw / im.width, bh / im.height), iw = im.width * k, ih = im.height * k;
+        const ix = small || full ? (w - iw) / 2 : w * .96 - iw, iy = full ? (h - ih) / 2 : h * (small ? .3 : .5) - ih / 2;
+        o.drawImage(im, ix, iy, iw, ih);
+        const d = o.getImageData(0, 0, w, h);
+        for (let i = 0; i < d.data.length; i += 4) {
+          let l = (d.data[i] * .3 + d.data[i + 1] * .59 + d.data[i + 2] * .11) / 255;
+          if (shape.startsWith('inv')) l = d.data[i + 3] ? 1 - l : 0;
+          d.data[i] = d.data[i + 1] = d.data[i + 2] = 255;
+          d.data[i + 3] = Math.max(0, l - .08) / .92 * d.data[i + 3];
+        }
+        o.putImageData(d, 0, 0);
+      } else if (shape === 'circle') {
+        // sphère éclairée en haut à gauche, placée à droite du héros
+        const r = Math.min(w, h) * (w < 700 ? .42 : .46), x = w < 700 ? w * .62 : w * .7, y = h * .45;
+        const g = o.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r);
+        g.addColorStop(0, '#fff'); g.addColorStop(.75, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        o.fillStyle = g; o.beginPath(); o.arc(x, y, r, 0, 7); o.fill();
+      } else {
+        const size = Math.min(h * .8, w * 1.5 / Math.max(shape.length, 1));
+        o.font = `${size}px "Anton", Impact, sans-serif`;
+        o.textAlign = full ? 'center' : 'right'; o.textBaseline = 'middle';
+        const g = o.createLinearGradient(0, h * .1, 0, h * .9);
+        g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,.25)');
+        o.fillStyle = g;
+        o.fillText(shape, full ? w / 2 : w * .98, h * .48);
+      }
+      const data = o.getImageData(0, 0, w, h).data;
+      pts = [];
+      for (let y = gap / 2; y < h; y += gap) for (let x = gap / 2; x < w; x += gap) {
+        const a = data[((y | 0) * w + (x | 0)) * 4 + 3] / 255 * data[((y | 0) * w + (x | 0)) * 4] / 255;
+        if (a > .04) pts.push({ x, y, ox: x, oy: y, a });
+      }
+      cv._n = pts.length;
+      buckets = Array.from({ length: 8 }, () => []);
+      pts.forEach(p => { p.r = Math.pow(p.a, 1.4) * gap * .44; p.ph = p.ox * .012 + p.oy * .008; buckets[Math.min(7, p.a * 8 | 0)].push(p); });
+    };
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
+    const draw = t => {
+      requestAnimationFrame(draw);
+      if (!visible || cv.closest('.menu:not(.open)')) return;
+      const r = cv.getBoundingClientRect();
+      const mx = mouse.x - r.left, my = mouse.y - r.top, R = 130;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = ink;
+      const near = mouse.in && !reduce && mx > -R && my > -R && mx < w + R && my < h + R;
+      // un seul tracé par niveau de transparence (8 au lieu de milliers) : bien plus léger pendant le défilement
+      for (let b = 0; b < 8; b++) {
+        const bucket = buckets[b];
+        if (!bucket.length) continue;
+        ctx.globalAlpha = .25 + (b + .5) / 8 * .6;
+        ctx.beginPath();
+        for (const p of bucket) {
+          let tx = p.ox, ty = p.oy;
+          if (near) {
+            const dx = p.ox - mx, dy = p.oy - my, d = Math.hypot(dx, dy);
+            if (d < R) { const f = (1 - d / R) ** 2 * 38; tx += dx / (d || 1) * f; ty += dy / (d || 1) * f; }
+          }
+          p.x += (tx - p.x) * .12; p.y += (ty - p.y) * .12;
+          const rad = Math.max(.6, p.r * (reduce ? 1 : .85 + .15 * Math.sin(t / 900 + p.ph)));
+          ctx.moveTo(p.x + rad, p.y);
+          ctx.arc(p.x, p.y, rad, 0, 6.2832);
+        }
+        ctx.fill();
+      }
+    };
+    cv.rebuild = build;
+    document.fonts.ready.then(() => { build(); requestAnimationFrame(draw); });
+    let rt;
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
   });
-}
+
+  // ── Projets : défilement horizontal épinglé (grand écran seulement) ─
+  const hs = document.querySelector('.hscroll');
+  if (hs) {
+    const track = hs.querySelector('.hscroll-track'), bar = hs.querySelector('.hscroll-progress');
+    const mq = matchMedia('(min-width: 900px)');
+    const size = () => {
+      html.classList.toggle('hs', mq.matches && !reduce);
+      // le bloc garde sa hauteur naturelle et se centre dans l'écran pendant qu'il est épinglé :
+      // avant et après, il est séparé des autres blocs comme n'importe quelle section
+      const st = hs.querySelector('.hscroll-sticky');
+      hs.style.setProperty('--hs-top', Math.max(0, (innerHeight - st.offsetHeight) / 2) + 'px');
+      hs.style.height = html.classList.contains('hs') ? track.scrollWidth - innerWidth + st.offsetHeight + 'px' : '';
+      move();
+    };
+    const move = () => {
+      if (!html.classList.contains('hs')) { track.style.transform = ''; return; }
+      const st = hs.querySelector('.hscroll-sticky'), top = parseFloat(hs.style.getPropertyValue('--hs-top')) || 0;
+      const max = hs.offsetHeight - st.offsetHeight;
+      const p = Math.min(Math.max((top - hs.getBoundingClientRect().top) / max, 0), 1);
+      track.style.transform = `translate3d(${-p * (track.scrollWidth - innerWidth)}px, 0, 0)`;
+      bar.style.setProperty('--p', p);
+    };
+    addEventListener('scroll', move, { passive: true });
+    addEventListener('resize', size);
+    addEventListener('load', size);
+    size();
+  }
+
+  // ── Bandeau : tourne seul, plus vite quand on descend, moins vite quand on remonte ─
+  $$('.marquee-track').forEach(track => {
+    let x = 0, last = scrollY, boost = 0, prev = performance.now();
+    const BASE = 60; // px par seconde à l'arrêt
+    (function loop(now) {
+      const dt = Math.min((now - prev) / 1000, .1); prev = now;
+      const dy = scrollY - last; last = scrollY;
+      boost += (dy * 6 - boost) * .1; // vitesse du défilement, lissée
+      const speed = Math.max(BASE * .2, BASE + boost * 4);
+      if (!reduce) x = (x - speed * dt) % (track.scrollWidth / 2);
+      track.style.transform = `translate3d(${x}px, 0, 0)`;
+      requestAnimationFrame(loop);
+    })(prev);
+  });
+
+  // ── Parcours : l'année change de 2024 à 2027 avec le scroll ──
+  // l'année reste fixée à gauche, les diplômes défilent à droite : celui au centre de l'écran donne l'année
+  $$('.years').forEach(sec => {
+    const roll = sec.querySelector('.years-roll'), items = $$('.years-item', sec);
+    const update = () => {
+      let k = 0, best = Infinity;
+      items.forEach((li, i) => {
+        const r = li.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - innerHeight / 2);
+        if (d < best) { best = d; k = i; }
+      });
+      roll.style.transform = `translateY(${-k * 1.3}em)`;
+      items.forEach((li, i) => li.classList.toggle('on', i === k));
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  });
+
+  // ── Texte qui s'allume mot par mot au défilement ─────────────
+  $$('[data-scrub]').forEach(el => {
+    el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+    const words = $$('.w', el);
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const p = Math.min(Math.max((innerHeight * .85 - r.top) / (r.height + innerHeight * .35), 0), 1);
+      const n = reduce ? words.length : Math.round(p * words.length);
+      words.forEach((w, i) => w.classList.toggle('lit', i < n));
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  });
+
+  // ── Barre du bas : mode clair / sombre et langue ────────────
+  const themeBtns = $$('[data-theme]');
+  const setTheme = t => {
+    html.classList.toggle('light', t === 'light');
+    themeBtns.forEach(b => b.classList.toggle('on', b.dataset.theme === t));
+    ink = getComputedStyle(html).getPropertyValue('--text').trim();
+    try { localStorage.setItem('theme', t); } catch (e) {}
+  };
+  // changement de mode : le nouveau thème s'ouvre en cercle depuis le bouton cliqué
+  themeBtns.forEach(b => b.addEventListener('click', e => {
+    const t = b.dataset.theme;
+    if (t === (html.classList.contains('light') ? 'light' : 'dark')) return;
+    if (!document.startViewTransition || reduce) return setTheme(t);
+    const x = e.clientX, y = e.clientY, r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(() => setTheme(t)).ready.then(() => {
+      html.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 750, easing: 'cubic-bezier(.76,0,.24,1)', pseudoElement: '::view-transition-new(root)' });
+    });
+  }));
+  themeBtns.forEach(b => b.classList.toggle('on', b.dataset.theme === (html.classList.contains('light') ? 'light' : 'dark')));
+  $$('.lang-' + (EN ? 'en' : 'fr')).forEach(a => a.classList.add('on'));
+
+  // ── Image de couverture : léger dézoom au défilement ─────────
+  $$('.p-cover img, .p-cover video').forEach(m => {
+    if (reduce) return;
+    const update = () => {
+      const r = m.parentElement.getBoundingClientRect();
+      const p = Math.min(Math.max(1 - r.top / innerHeight, 0), 1);
+      m.style.transform = `scale(${1.15 - p * .15})`;
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  });
+
+  // ── Vidéos : lecture seulement quand elles sont visibles ─────
+  const vio = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting && !reduce) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+  }), { threshold: .25 });
+  $$('video').forEach(v => vio.observe(v));
+
+  // ── Visionneuse : clic sur une image .zoom ───────────────────
+  const zooms = $$('.zoom');
+  if (zooms.length) {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'lightbox';
+    dlg.innerHTML = '<img alt="">';
+    document.body.append(dlg);
+    dlg.addEventListener('click', () => dlg.close());
+    zooms.forEach(img => img.addEventListener('click', () => {
+      dlg.firstChild.src = img.currentSrc || img.src;
+      dlg.firstChild.alt = img.alt;
+      dlg.showModal();
+    }));
+  }
+
+  // ── Heure de Bordeaux (navigation et menu) ──────────────────────
+  const clocks = $$('.nav-clock, .menu-clock');
+  const f = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+  const tick = () => clocks.forEach(c => { c.textContent = f.format(new Date()); });
+  tick(); setInterval(tick, 15000);
+})();

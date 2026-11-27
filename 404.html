@@ -7,17 +7,13 @@
   <meta name="robots" content="noindex" />
   <link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg" />
   <link rel="stylesheet" href="/portfolio/css/style.css" />
-  <link rel="stylesheet" href="/portfolio/css/project.css" />
-  <script>(function(d){var l;try{l=JSON.parse(localStorage.getItem('portfolio-prefs')||'{}').light}catch(e){}if(l===undefined)l=matchMedia('(prefers-color-scheme: light)').matches;if(l)d.classList.add('light')})(document.documentElement)</script>
 </head>
-<body oncontextmenu="return false">
-  <main>
-    <div class="project-hero">
-      <p class="project-label">Erreur 404</p>
-      <h1 class="project-title">Page <span>introuvable</span></h1>
-      <p class="project-desc">Cette page n'existe pas ou a été déplacée.</p>
-      <div class="hero-actions"><a href="/portfolio/" class="btn-primary">Retour à l'accueil</a></div>
-    </div>
+<body>
+  <main class="p-hero" style="min-height:100svh">
+    <p class="mono muted">Erreur 404</p>
+    <h1 class="p-title">Page<br><span class="accent">perdue</span></h1>
+    <p class="muted" style="margin-bottom:2rem">Cette page n'existe pas ou a été déplacée.</p>
+    <div><a href="/portfolio/" class="btn solid"><span>Retour à l'accueil</span></a></div>
   </main>
 </body>
 </html>

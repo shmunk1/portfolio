@@ -4,141 +4,132 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>1300SAINT.ARCHIVE — Thomas Eïto</title>
-  <meta name="description" content="1300SAINT.ARCHIVE — Site fan non officiel dédié à 1300SAINT : discographie, clips et univers gothique. Projet web HTML/CSS/JS par Thomas Eïto." />
+  <meta name="description" content="1300SAINT.ARCHIVE — site fan non officiel dédié à 1300SAINT : direction artistique gothique, carrousel 3D, cimetière interactif. Par Thomas Eïto." />
+  <meta name="theme-color" content="#0b0b0b" />
   <link rel="canonical" href="https://shmunk1.github.io/portfolio/saint-archive.html" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:site_name" content="Thomas Eïto — Portfolio" />
   <meta property="og:title" content="1300SAINT.ARCHIVE — Thomas Eïto" />
-  <meta property="og:description" content="1300SAINT.ARCHIVE — Site fan non officiel dédié à 1300SAINT : discographie, clips et univers gothique. Projet web HTML/CSS/JS par Thomas Eïto." />
+  <meta property="og:description" content="1300SAINT.ARCHIVE — site fan non officiel dédié à 1300SAINT : direction artistique gothique, carrousel 3D, cimetière interactif. Par Thomas Eïto." />
   <meta property="og:url" content="https://shmunk1.github.io/portfolio/saint-archive.html" />
   <meta property="og:image" content="https://shmunk1.github.io/portfolio/images/og.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/project.css" />
-  <script>(function(d){d.classList.add('js');var l;try{l=JSON.parse(localStorage.getItem('portfolio-prefs')||'{}').light}catch(e){}if(l===undefined)l=matchMedia('(prefers-color-scheme: light)').matches;if(l)d.classList.add('light')})(document.documentElement)</script>
+  <script>(function(d,s){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduce');if(s.getItem('seen'))d.classList.add('seen');if(s.getItem('curtain'))d.classList.add('from-link');try{if(localStorage.getItem('theme')==='light')d.classList.add('light')}catch(e){}})(document.documentElement,sessionStorage)</script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
+  <div class="curtain"></div>
 
-
-  <nav>
-    <a href="index.html" class="nav-logo">Thomas Eïto</a>
-    <a href="index.html#projects" class="nav-back">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
-      Retour
-    </a>
-  </nav>
-
-  <main>
-
-    <!-- Hero -->
-    <div class="project-hero">
-      <p class="project-label reveal">Projet Web</p>
-      <h1 class="project-title reveal">1300<br/>SAINT<span>.</span><br/>ARCHIVE</h1>
-      <div class="project-meta reveal">
-        <span class="tag">Web Design</span>
-        <span class="tag">UX/UI</span>
-        <span class="tag cyan">HTML / CSS</span>
-        <span class="tag cyan">JavaScript</span>
-      </div>
-      <p class="project-desc reveal">
-        Site fan non officiel dédié à 1300SAINT, rappeur d'Atlanta : discographie complète classée par année, clips, exclusivités SoundCloud et une direction artistique gothique sombre (typographie blackletter, croix lumineuse, animations).
-      </p>
-      <div class="hero-actions reveal">
-        <a href="https://shmunk1.github.io/saint.archive/" target="_blank" rel="noopener" class="btn-primary">Voir le site</a>
-        <a href="https://github.com/shmunk1/saint.archive" target="_blank" rel="noopener" class="btn-ghost">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
-          Voir le GitHub
-        </a>
-      </div>
+  <header class="nav">
+    <a href="index.html" class="nav-logo" aria-label="Accueil"><b>TE</b></a><a href="index.html#work" class="btn nav-back" data-back data-magnetic><span>← Retour</span></a>
+    <span class="nav-clock mono" aria-hidden="true"></span>
+    <button class="btn menu-btn" data-magnetic aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
+  </header>
+  <div class="menu" id="menu" aria-hidden="true">
+    <canvas class="dots menu-num" data-shape="TE" aria-hidden="true"></canvas>
+    <ol class="menu-list">
+        <li style="--i:0"><span class="mono">(01)</span><a href="index.html#parcours" data-num="01">Parcours</a><span class="menu-sub">Mes diplômes</span></li>
+        <li style="--i:1"><span class="mono">(02)</span><a href="index.html#work" data-num="02">Projets</a><span class="menu-sub">Ce que j’ai construit</span></li>
+        <li style="--i:2"><span class="mono">(03)</span><a href="index.html#about" data-num="03">À propos</a><span class="menu-sub">Qui je suis</span></li>
+        <li style="--i:3"><span class="mono">(04)</span><a href="index.html#skills" data-num="04">Compétences</a><span class="menu-sub">Ce que je sais faire</span></li>
+        <li style="--i:4"><span class="mono">(05)</span><a href="index.html#hobbies" data-num="05">Temps libre</a><span class="menu-sub">Musique et jeux</span></li>
+        <li style="--i:5"><span class="mono">(06)</span><a href="#contact" data-num="06">Contact</a><span class="menu-sub">Travaillons ensemble</span></li>
+    </ol>
+    <div class="menu-foot">
+      <span></span>
+      <div class="menu-social"><a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener" class="btn" data-magnetic><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a href="mailto:thomaseito@hotmail.com" class="btn" data-magnetic><span>Email</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="docs/CV.pdf" target="_blank" rel="noopener" class="btn" data-magnetic><span>CV</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
     </div>
+  </div>
 
-    <!-- En bref -->
-    <div class="features-section facts">
-      <div class="features-grid">
-        <div class="feat reveal"><h2>Contexte</h2><p>Projet personnel : un site fan non officiel pour réunir tout l'univers de 1300SAINT au même endroit.</p></div>
-        <div class="feat reveal"><h2>Mon rôle</h2><p>Conception, développement et intégration web, optimisation de l'expérience utilisateur, tests, mise en ligne et maintenance.</p></div>
-        <div class="feat reveal"><h2>Livrable</h2><p>Un site en ligne avec discographie, clips et une direction artistique gothique sur mesure.</p></div>
+  <main id="top">
+    <section class="p-hero">
+      <canvas class="dots" data-shape="img:images/saint.archive/croix.png" aria-hidden="true"></canvas>
+      <p class="mono muted rv">Projet web · Site fan</p>
+      <h1 class="p-title" data-split>1300<br>Saint<span class="accent">.</span></h1>
+      <div class="p-meta rv"><div><span class="mono muted">Année</span><b>2026</b></div><div><span class="mono muted">Rôle</span><b>Conception, DA, développement</b></div><div><span class="mono muted">Stack</span><b>HTML · CSS · JS natif</b></div><div><span class="mono muted">Statut</span><b>En ligne · GitHub Pages</b></div></div>
+      <div class="p-actions rv"><a href="https://shmunk1.github.io/saint.archive/" target="_blank" rel="noopener" class="btn solid" data-magnetic><span>Voir le site</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a href="https://github.com/shmunk1/saint.archive" target="_blank" rel="noopener" class="btn" data-magnetic><span>Code sur GitHub</span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 016 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .5z"/></svg></a></div>
+    </section>
+
+    <section class="section">
+      <div class="p-intro">
+        <p class="lead rv">Un site fan non officiel qui réunit tout l’univers de 1300SAINT, rappeur d’Atlanta, dans une direction artistique gothique : typographie blackletter, croix lumineuses et pierres tombales.</p>
       </div>
-    </div>
+      <div class="facts"><div class="rv" style="--d:0"><h3 class="mono accent">Contexte</h3><p>Projet personnel : rassembler la discographie, les clips et les exclusivités SoundCloud de l’artiste au même endroit.</p></div><div class="rv" style="--d:1"><h3 class="mono accent">Mon rôle</h3><p>Conception, direction artistique, développement et intégration, optimisation de l’expérience, tests, mise en ligne et maintenance.</p></div><div class="rv" style="--d:2"><h3 class="mono accent">Livrable</h3><p>Un site en ligne de plus de 120 pages de sons, avec discographie, clips et une ambiance gothique sur mesure.</p></div></div>
+    </section>
 
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title" data-split>La <span class="accent">stack</span></h2>
+      </div>
+      <div class="stack">
+        <div class="rv" style="--d:0"><span class="mono accent">Front</span><b>HTML, CSS, JavaScript natif</b><p>Aucun framework ni étape de build : le site est servi tel quel.</p></div>
+        <div class="rv" style="--d:1"><span class="mono accent">Données</span><b>Un seul fichier <span class="nw">data.js</span></b><p>Compteurs, cimetière, discographie et suggestions sont calculés à partir de ce fichier : ajouter un son met tout le site à jour.</p></div>
+        <div class="rv" style="--d:2"><span class="mono accent">Hébergement</span><b>GitHub Pages</b><p>Déploiement à chaque push sur le dépôt public.</p></div>
+        <div class="rv" style="--d:0"><span class="mono accent">Écoute</span><b>Spotify et SoundCloud</b><p>Lecteurs intégrés pour écouter les extraits sans quitter la page.</p></div>
+      </div>
+    </section>
 
-    <!-- Gallery -->
-    <div class="gallery-section">
-      <p class="gallery-label reveal">Captures d'écran</p>
-      <div class="visuel-list">
-        <div class="visuel-item reveal">
-          <div class="visuel-img-wrap">
-            <img loading="lazy" src="images/saint.archive/accueil.webp" width="1440" height="900" alt="Capture de la page Accueil" />
-          </div>
-          <div class="visuel-text">
-            <p class="visuel-num">Page 1</p>
-            <h3 class="visuel-name">Accueil</h3>
-            <p class="visuel-desc">Présentation de l'artiste (bio, chiffres clés) dans une ambiance gothique : typographie blackletter, croix animées et section interactive « The Graveyard ».</p>
-          </div>
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title" data-split>Ce que fait le <span class="accent">site</span></h2>
+      </div>
+      <ol class="feats">
+        <li class="rv"><h3>Carrousel 3D</h3><p>La discographie en cylindre de cartes à faire glisser, avec filtres et recherche.</p></li>
+        <li class="rv"><h3>The Graveyard</h3><p>Un cimetière interactif : une pierre par année, une <span class="nw">mini-croix</span> par son (plus grande pour les albums et EPs), un clic pour entrer dans l’année.</p></li>
+        <li class="rv"><h3>Pages projet</h3><p>Tracklist, pochette en grand (version HD dans l’agrandissement) et liens Spotify / SoundCloud pour chaque sortie.</p></li>
+        <li class="rv"><h3>Survol sur mesure</h3><p>Les effets de survol sont recalculés à la main : ils suivent la carte sous la souris même quand le carrousel bouge, sont coupés pendant le défilement pour rester fluides, et chaque survol incline la carte un peu différemment.</p></li>
+        <li class="rv"><h3>Ambiance gothique</h3><p>Transitions en ombre rampante, croix animées, compteurs qui défilent à l’apparition, curseur et barre de défilement sur mesure.</p></li>
+        <li class="rv"><h3>Réglages</h3><p>Luminosité, couleurs, mode léger et police lisible, sauvegardés dans le navigateur.</p></li>
+      </ol>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="title" data-split>Le site en <span class="accent">vidéo</span></h2>
+      </div>
+      <div class="shots">
+        <div class="shot">
+          <div class="shot-media clip-in"><video src="images/saint.archive/accueil.mp4" poster="images/saint.archive/accueil.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Capture de la page Accueil"></video></div>
+          <div class="rv"><span class="mono accent">Page 01</span><h3 class="title-sm">Accueil</h3><p>Présentation de l’artiste (bio, chiffres clés) dans une ambiance gothique, et la section interactive « The Graveyard ».</p></div>
         </div>
-
-        <div class="visuel-item reveal">
-          <div class="visuel-img-wrap">
-            <img loading="lazy" src="images/saint.archive/discographie.webp" width="1600" height="721" alt="Capture de la page Discographie" />
-          </div>
-          <div class="visuel-text">
-            <p class="visuel-num">Page 2</p>
-            <h3 class="visuel-name">Discographie</h3>
-            <p class="visuel-desc">Toute la discographie (albums, EPs, singles) dans un carrousel à faire glisser, avec recherche et lien direct vers Spotify.</p>
-          </div>
+        <div class="shot">
+          <div class="shot-media clip-in"><video src="images/saint.archive/discographie.mp4" poster="images/saint.archive/discographie.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Capture de la page Discographie"></video></div>
+          <div class="rv"><span class="mono accent">Page 02</span><h3 class="title-sm">Discographie</h3><p>Toute la discographie (albums, EPs, singles) dans un carrousel à faire glisser, avec recherche et lien direct vers Spotify.</p></div>
         </div>
-
-        <div class="visuel-item reveal">
-          <div class="visuel-img-wrap">
-            <img loading="lazy" src="images/saint.archive/clips.webp" width="1440" height="900" alt="Capture de la page Clips" />
-          </div>
-          <div class="visuel-text">
-            <p class="visuel-num">Page 3</p>
-            <h3 class="visuel-name">Clips</h3>
-            <p class="visuel-desc">Les clips de l'artiste réunis dans une grille de vignettes, avec lecture directe.</p>
-          </div>
+        <div class="shot">
+          <div class="shot-media clip-in"><video src="images/saint.archive/clips.mp4" poster="images/saint.archive/clips.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="Capture de la page Clips"></video></div>
+          <div class="rv"><span class="mono accent">Page 03</span><h3 class="title-sm">Clips</h3><p>Les clips réunis dans une grille de vignettes, avec lecture directe.</p></div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Features -->
-    <div class="features-section">
-      <p class="gallery-label reveal">Fonctionnalités du site</p>
-      <div class="features-grid">
-        <div class="feat reveal"><h3>Carrousel 3D</h3><p>Discographie en cylindre de cartes, avec filtres et recherche.</p></div>
-        <div class="feat reveal"><h3>Pages projet</h3><p>Tracklist, pochette en grand et liens Spotify / SoundCloud pour chaque sortie.</p></div>
-        <div class="feat reveal"><h3>Lecteur intégré</h3><p>Écoute d'extraits Spotify et SoundCloud directement sur la page.</p></div>
-        <div class="feat reveal"><h3>The Graveyard</h3><p>Un cimetière interactif : une pierre par année, un clic pour l'explorer.</p></div>
-        <div class="feat reveal"><h3>Ambiance gothique</h3><p>Transitions en ombre rampante, croix animées, curseur et barre de défilement sur mesure.</p></div>
-        <div class="feat reveal"><h3>Réglages</h3><p>Luminosité, couleurs, mode léger et police lisible, sauvegardés dans le navigateur.</p></div>
-      </div>
-    </div>
-
-    <!-- Autres projets -->
-    <div class="project-nav">
-      <a href="yeat-archive.html" class="project-nav-link prev">
-        <span class="project-nav-dir"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Projet précédent</span>
-        <span class="project-nav-name">YEAT.ARCHIVE</span>
-      </a>
-      <a href="ags-basket.html" class="project-nav-link next">
-        <span class="project-nav-dir">Projet suivant <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
-        <span class="project-nav-name">AGS Basket</span>
-      </a>
-    </div>
-
+    <nav class="pn" aria-label="Autres projets">
+      <a class="pn-link prev" href="oikos105.html"><span class="mono muted">← Projet précédent</span><span class="pn-name">OIKOS 105</span><span class="pn-img" aria-hidden="true"><canvas class="dots" data-shape="parthenon"></canvas></span></a>
+      <a class="pn-all" href="index.html#work" aria-label="Tous les projets" data-magnetic><b>03 / 06</b></a>
+      <a class="pn-link next" href="uzi-archive.html"><span class="mono muted">Projet suivant →</span><span class="pn-name"><span class="nw">LILUZIVERT.ARCHIVE</span></span><span class="pn-img" aria-hidden="true"><canvas class="dots" data-shape="img:images/uzi.archive/favicon.svg"></canvas></span></a>
+    </nav>
   </main>
 
-  <footer>
-    <span class="footer-logo">Thomas Eïto</span>
-    <div class="footer-links">
-      <a href="mailto:thomaseito@hotmail.com">thomaseito@hotmail.com</a>
-      <a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener">LinkedIn</a>
+  <section class="contact" id="contact">
+    <h2 class="contact-big split-wrap"><span data-split>Travaillons</span><span class="accent" data-split>ensemble</span></h2>
+    <div class="contact-row rv">
+      <a href="mailto:thomaseito@hotmail.com" class="btn solid" data-magnetic><span><span class="nw">thomaseito@hotmail.com</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener" class="btn" data-magnetic><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      <a href="docs/CV.pdf" target="_blank" rel="noopener" class="btn" data-magnetic><span>Mon CV</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
     </div>
-    <p>© 2026</p>
-  </footer>
-
+    <footer class="footer mono muted">
+      <span>© 2026 Thomas Eïto</span>
+      <a href="#top">Haut de page ↑</a>
+    </footer>
+  </section>
+  <div class="dock">
+    <div class="dock-seg" role="group" aria-label="Thème"><button data-theme="dark" data-magnetic>Sombre</button><button data-theme="light" data-magnetic>Clair</button></div>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <div class="dock-seg" role="group" aria-label="Langue"><a href="saint-archive.html" hreflang="fr" lang="fr" class="lang-fr" data-magnetic>FR</a><a href="en/saint-archive.html" hreflang="en" lang="en" class="lang-en" data-magnetic>EN</a></div>
+  </div>
 </body>
 </html>

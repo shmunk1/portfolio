@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Cartoon pink marquise diamond (favicon + logo gem) -->
+  <path d="M32 3C49 17 49 47 32 61 15 47 15 17 32 3Z" fill="#ff8cc4"/>
+  <path d="M32 3C49 17 49 47 32 61Z" fill="#f2559c"/>
+  <path d="M32 15 39 32 32 49 25 32Z" fill="#ffc8e2"/>
+  <path d="M32 15 39 32 32 49Z" fill="#ff93c9"/>
+  <path d="M32 3V15M32 49V61M19.5 32H25M39 32H44.5M32 15 21.5 20M32 15 42.5 20M32 49 21.5 44M32 49 42.5 44M25 32 32 15 39 32 32 49Z"
+        fill="none" stroke="#3a0d2a" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/>
+  <ellipse cx="26" cy="21" rx="2.2" ry="5.5" fill="#fff" transform="rotate(25 26 21)"/>
+  <path d="M32 3C49 17 49 47 32 61 15 47 15 17 32 3Z" fill="none" stroke="#3a0d2a" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M50 4Q51 10 57 11 51 12 50 18 49 12 43 11 49 10 50 4Z" fill="#fff" stroke="#3a0d2a" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>

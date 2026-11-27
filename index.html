@@ -4,259 +4,231 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Thomas Eïto — Portfolio</title>
-  <meta name="description" content="Portfolio de Thomas Eïto — Marketing, UX/UI Design & Product Building. Découvrez mes projets web, création de contenu et community management." />
+  <meta name="description" content="Portfolio de Thomas Eïto : marketing, UX/UI design et product building. Sites web, automatisations et création de contenu. En recherche d’alternance à Bordeaux." />
+  <meta name="theme-color" content="#0b0b0b" />
   <link rel="canonical" href="https://shmunk1.github.io/portfolio/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:site_name" content="Thomas Eïto — Portfolio" />
   <meta property="og:title" content="Thomas Eïto — Portfolio" />
-  <meta property="og:description" content="Portfolio de Thomas Eïto — Marketing, UX/UI Design & Product Building. Découvrez mes projets web, création de contenu et community management." />
+  <meta property="og:description" content="Portfolio de Thomas Eïto : marketing, UX/UI design et product building. Sites web, automatisations et création de contenu. En recherche d’alternance à Bordeaux." />
   <meta property="og:url" content="https://shmunk1.github.io/portfolio/" />
   <meta property="og:image" content="https://shmunk1.github.io/portfolio/images/og.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/home.css" />
-  <script>(function(d){d.classList.add('js');var l;try{l=JSON.parse(localStorage.getItem('portfolio-prefs')||'{}').light}catch(e){}if(l===undefined)l=matchMedia('(prefers-color-scheme: light)').matches;if(l)d.classList.add('light')})(document.documentElement)</script>
+  <script>(function(d,s){d.classList.add('js');if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('reduce');if(s.getItem('seen'))d.classList.add('seen');if(s.getItem('curtain'))d.classList.add('from-link');try{if(localStorage.getItem('theme')==='light')d.classList.add('light')}catch(e){}})(document.documentElement,sessionStorage)</script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
+  <div class="curtain"></div>
 
-  <nav>
-    <a href="#hero" class="nav-logo">Thomas Eïto</a>
-    <ul class="nav-links">
-      <li><a href="#projects">Projets</a></li>
-      <li><a href="#about">À propos</a></li>
-      <li><a href="#skills">Compétences</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
+  <div class="loader" aria-hidden="true">
+    <div class="loader-top mono"><span>Thomas Eïto</span><span>Portfolio ©2026</span></div>
+    <div class="loader-count">000</div>
+    <div><div class="loader-bar"></div><div class="loader-bottom mono"><span>Marketing · <span class="nw">UX/UI</span> · Product</span><span>Bordeaux, FR</span></div></div>
+  </div>
 
-  <main>
+  <header class="nav">
+    <a href="#top" class="nav-logo" aria-label="Accueil"><b>TE</b></a>
+    <span class="nav-clock mono" aria-hidden="true"></span>
+    <button class="btn menu-btn" data-magnetic aria-expanded="false" aria-controls="menu"><span>Menu</span><i aria-hidden="true"></i></button>
+  </header>
+  <div class="menu" id="menu" aria-hidden="true">
+    <canvas class="dots menu-num" data-shape="TE" aria-hidden="true"></canvas>
+    <ol class="menu-list">
+        <li style="--i:0"><span class="mono">(01)</span><a href="#parcours" data-num="01">Parcours</a><span class="menu-sub">Mes diplômes</span></li>
+        <li style="--i:1"><span class="mono">(02)</span><a href="#work" data-num="02">Projets</a><span class="menu-sub">Ce que j’ai construit</span></li>
+        <li style="--i:2"><span class="mono">(03)</span><a href="#about" data-num="03">À propos</a><span class="menu-sub">Qui je suis</span></li>
+        <li style="--i:3"><span class="mono">(04)</span><a href="#skills" data-num="04">Compétences</a><span class="menu-sub">Ce que je sais faire</span></li>
+        <li style="--i:4"><span class="mono">(05)</span><a href="#hobbies" data-num="05">Temps libre</a><span class="menu-sub">Musique et jeux</span></li>
+        <li style="--i:5"><span class="mono">(06)</span><a href="#contact" data-num="06">Contact</a><span class="menu-sub">Travaillons ensemble</span></li>
+    </ol>
+    <div class="menu-foot">
+      <span></span>
+      <div class="menu-social"><a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener" class="btn" data-magnetic><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a><a href="mailto:thomaseito@hotmail.com" class="btn" data-magnetic><span>Email</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="docs/CV.pdf" target="_blank" rel="noopener" class="btn" data-magnetic><span>CV</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a></div>
+    </div>
+  </div>
 
-    <!-- Hero -->
-    <section id="hero">
-      <div class="hero-tag">En recherche d'alternance · Bordeaux · rythme 3j / 2j</div>
-      <h1 class="hero-name">Thomas<br/><span>EÏTO</span></h1>
-      <p class="hero-desc">
-        Marketing · UX/UI Design · Product Building
-      </p>
-      <div class="hero-cta">
-        <a href="#projects" class="btn-primary">
-          Voir mes projets
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  <main id="top">
+    <section class="hero">
+      <canvas class="dots" data-shape="saturn" aria-hidden="true"></canvas>
+      <div class="hero-main">
+        <p class="hero-tag mono rv"><i></i>Disponible en alternance · Bordeaux · rythme 3j / 2j</p>
+        <h1 class="hero-name" data-split data-hold data-fit>Thomas <span class="r2">Eïto</span></h1>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Marketing<em></em></span><span><span class="nw">UX/UI</span> Design<em></em></span><span>Product Building<em></em></span><span>Développement web<em></em></span><span>Automatisation<em></em></span><span>Contenu<em></em></span><span>Marketing<em></em></span><span><span class="nw">UX/UI</span> Design<em></em></span><span>Product Building<em></em></span><span>Développement web<em></em></span><span>Automatisation<em></em></span><span>Contenu<em></em></span></div></div>
+
+    <section class="section years" id="parcours">
+      <div class="years-grid">
+        <div class="years-side">
+          <div class="years-big" aria-hidden="true"><span>202</span><span class="years-roll"><span>4</span><span>5</span><span>6</span><span>7</span></span></div>
+        </div>
+        <ol class="years-list">
+          <li class="years-item" data-k="0"><span class="mono accent">2024</span><b>BTS SNIR</b><p class="muted">Systèmes Numériques, Informatique et Réseaux · Agen</p></li>
+          <li class="years-item" data-k="1"><span class="mono accent">2025</span><b>Bachelor 3 Infrastructure &amp; Reseaux</b><p class="muted">Ynov</p></li>
+          <li class="years-item" data-k="2"><span class="mono accent">2026</span><b>Bachelor 1 Chef de projet digital</b><p class="muted">Marketing, communication, création et design · Ynov</p></li>
+          <li class="years-item" data-k="3"><span class="mono accent">2027</span><b>Bachelor 2 Product Builder</b><p class="muted">En cours</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="section-head">
+        <h2 class="title" data-split>Yeat<span class="accent">.</span>Archive</h2>
+      </div>
+      <div class="feature">
+        <a href="yeat-archive.html" class="feature-media clip-in">
+          <video src="images/yeat.archive/accueil.mp4" poster="images/yeat.archive/site-web.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Démo du site YEAT.ARCHIVE"></video>
         </a>
-        <a href="docs/CV.pdf" target="_blank" rel="noopener" class="btn-ghost">Voir mon CV</a>
-        <a href="#contact" class="btn-ghost">Me contacter</a>
-      </div>
-    </section>
-
-    <!-- Projets -->
-    <section id="projects">
-      <div class="reveal"><p class="section-label">Portfolio</p></div>
-      <div class="reveal reveal-delay-1"><h2 class="section-title">Mes <span>projets</span></h2></div>
-      <div class="reveal reveal-delay-2"><div class="section-divider"></div></div>
-      <div class="projects-grid">
-        <div class="reveal featured">
-          <div class="project-card">
-            <a href="yeat-archive.html" class="card-full-link" aria-label="Voir YEAT.ARCHIVE"></a>
-            <div class="project-thumb">
-              <video src="images/yeat.archive/accueil.mp4" poster="images/yeat.archive/site-web.webp" width="1600" height="900" muted loop playsinline preload="none" aria-label="Démo du site YEAT.ARCHIVE"></video>
-              <div class="project-overlay"></div>
-            </div>
-            <div class="project-body">
-              <p class="featured-label">Projet phare · en ligne</p>
-              <div class="project-tags">
-                <span class="tag">Web Design</span>
-                <span class="tag cyan">HTML / CSS / JS</span>
-                <span class="tag cyan">Communauté Discord</span>
-                <span class="tag cyan">Automatisation</span>
-              </div>
-              <h3 class="project-name">YEAT.ARCHIVE</h3>
-              <p class="project-desc">Site fan non officiel dédié au rappeur Yeat (discographie, clips, blind test classé, tier lists et notes communautaires), avec détection automatique des nouvelles sorties ajoutées au site. En ligne sur yeatarchive.com.</p>
-              <span class="project-link">
-                Voir le projet
-                <svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
-            </div>
+        <div class="feature-body rv">
+          <p class="mono muted">Web design · <span class="nw">Full-stack</span> · Automatisation</p>
+          <p>Site fan non officiel du rappeur Yeat devenu une plateforme communautaire : discographie, lecteur audio, blind test classé, notes et tier lists avec connexion Discord. Les nouvelles sorties sont détectées et ajoutées automatiquement.</p>
+          <div class="stats">
+            <div><b>90+</b><span class="mono muted">pages publiques</span></div>
+            <div><b>400+</b><span class="mono muted">morceaux indexés</span></div>
+            <div><b>55</b><span class="mono muted">clips</span></div>
           </div>
-        </div>
-
-        <div class="reveal reveal-delay-1">
-          <div class="project-card wip">
-            <div class="project-thumb top">
-              <img src="images/oikos105/apercu.webp" width="1440" height="810" alt="Maquette Figma de la page d'accueil du site OIKOS 105" />
-              <span class="wip-badge">En cours</span>
-            </div>
-            <div class="project-body">
-              <div class="project-tags">
-                <span class="tag">Web Design</span>
-                <span class="tag">UX/UI</span>
-                <span class="tag cyan">Figma</span>
-              </div>
-              <h3 class="project-name">OIKOS 105</h3>
-              <p class="project-desc">Site vitrine d'un cabinet d'architecture d'intérieur (maquette Figma de 11 pages terminée, développement en cours).</p>
-              <span class="project-link soon">Bientôt disponible</span>
-            </div>
+          <div class="hero-cta">
+            <a href="yeat-archive.html" class="btn solid" data-magnetic><span>Étude de cas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a href="https://yeatarchive.com" target="_blank" rel="noopener" class="btn" data-magnetic><span><span class="nw">yeatarchive.com</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
           </div>
-        </div>
-
-        <div class="reveal reveal-delay-2">
-          <div class="project-card">
-            <a href="saint-archive.html" class="card-full-link" aria-label="Voir 1300SAINT.ARCHIVE"></a>
-            <div class="project-thumb">
-              <img src="images/saint.archive/site-web.webp" width="1200" height="630" alt="Aperçu du site 1300SAINT.ARCHIVE" />
-              <div class="project-overlay"></div>
-            </div>
-            <div class="project-body">
-              <div class="project-tags">
-                <span class="tag">Web Design</span>
-                <span class="tag cyan">HTML / CSS / JS</span>
-              </div>
-              <h3 class="project-name">1300SAINT.ARCHIVE</h3>
-              <p class="project-desc">Site fan non officiel dédié à 1300SAINT (discographie, clips et direction artistique gothique).</p>
-              <span class="project-link">
-                Voir le projet
-                <svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div class="reveal reveal-delay-3">
-          <div class="project-card">
-            <a href="ags-basket.html" class="card-full-link" aria-label="Voir AGS Basket"></a>
-            <div class="project-thumb logo">
-              <img src="images/ags/logo.webp" width="225" height="225" alt="Logo du club AGS Basket" />
-              <div class="project-overlay"></div>
-            </div>
-            <div class="project-body">
-              <div class="project-tags">
-                <span class="tag">Community Management</span>
-                <span class="tag cyan">Canva</span>
-              </div>
-              <h3 class="project-name">AGS Basket</h3>
-              <p class="project-desc">Responsable communication du club (posts réseaux sociaux, flyers événementiels et visuels table de marque).</p>
-              <span class="project-link">
-                Voir le projet
-                <svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div class="reveal reveal-delay-4">
-          <div class="project-card">
-            <a href="yeat-insta.html" class="card-full-link" aria-label="Voir @shmunk1_"></a>
-            <div class="project-thumb">
-              <img src="images/yeat-insta/logo.webp" width="758" height="758" alt="Logo du compte Instagram @shmunk1_" />
-              <div class="project-overlay"></div>
-            </div>
-            <div class="project-body">
-              <div class="project-tags">
-                <span class="tag">Content Creation</span>
-                <span class="tag cyan">Instagram</span>
-              </div>
-              <h3 class="project-name">@shmunk1_</h3>
-              <p class="project-desc">Compte fan dédié au rappeur Yeat (plus de 700K vues, 750+ abonnés, contenus éditoriaux en français).</p>
-              <span class="project-link">
-                Voir le projet
-                <svg width="12" height="12" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- À propos -->
-    <section id="about">
-      <div class="reveal"><p class="section-label">Parcours</p></div>
-      <div class="reveal reveal-delay-1"><h2 class="section-title">À <span>propos</span></h2></div>
-      <div class="reveal reveal-delay-2"><div class="section-divider"></div></div>
-      <div class="about-text reveal reveal-delay-2">
-        <p>Étudiant en 2ᵉ année de Bachelor Product Builder IA & No-Code à Bordeaux Ynov Campus, je viens de la technique : un BTS Systèmes Numériques, puis un Bachelor Informatique option Infrastructure et Réseaux, réalisé en alternance.</p>
-        <p>Je combine aujourd'hui ces compétences avec la création de contenus et les outils digitaux : je gère les réseaux sociaux d'AGS Basket, mon club, et je conçois en parallèle mes propres sites web et contenus.</p>
-        <p>Je recherche une alternance, au rythme de 3 jours en entreprise et 2 jours à l'école.</p>
-      </div>
-    </section>
-
-    <!-- Compétences -->
-    <section id="skills">
-      <div class="reveal"><p class="section-label">Expertise</p></div>
-      <div class="reveal reveal-delay-1"><h2 class="section-title">Mes <span>compétences</span></h2></div>
-      <div class="reveal reveal-delay-2"><div class="section-divider"></div></div>
-      <div class="skills-wrap">
-
-        <div class="reveal reveal-delay-1">
-          <p class="skills-group-title">Savoir-faire</p>
-          <div class="skill-cards">
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">UX/UI Design</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">Marketing & Communication</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">Développement web (HTML / CSS / JavaScript)</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">No-code & automatisation</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">IA générative (prompting, création de visuels)</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">Architecture web</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">Gestion de projet</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">Direction artistique (charte graphique / moodboard…)</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">Brand design</span></div>
-            <div class="skill-card"><div class="skill-card-dot"></div><span class="skill-card-name">Base de photographie</span></div>
-          </div>
-        </div>
-
-        <div class="reveal reveal-delay-2">
-          <p class="skills-group-title">Outils & Technologies</p>
-          <div class="chips">
-            <span class="chip">Figma</span>
-            <span class="chip">Suite Adobe</span>
-            <span class="chip">Notion</span>
-            <span class="chip">Meta Business Suite</span>
-            <span class="chip">WordPress</span>
-            <span class="chip">Canva</span>
-            <span class="chip">GitHub</span>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Contact -->
-    <section id="contact">
-      <div class="reveal"><p class="section-label">Collaboration</p></div>
-      <div class="reveal reveal-delay-1"><h2 class="section-title">Travaillons <span>ensemble</span></h2></div>
-      <div class="reveal reveal-delay-2"><div class="section-divider"></div></div>
-      <div class="contact-card reveal reveal-delay-3">
-        <p class="contact-subtitle">
-          Que ce soit pour une alternance, un stage ou simplement échanger autour du design et du product (je suis toujours partant pour une bonne conversation).
-        </p>
-        <div class="contact-links">
-          <a href="mailto:thomaseito@hotmail.com" class="contact-link">
-            <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-            Email
-          </a>
-          <a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener" class="contact-link">
-            <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
-            LinkedIn
-          </a>
-          <a href="docs/CV.pdf" target="_blank" rel="noopener" class="contact-link">
-            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="1.8"/><polyline points="14 2 14 8 20 8" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
-            CV
-          </a>
         </div>
       </div>
     </section>
 
+    <section class="hscroll">
+      <div class="hscroll-sticky">
+        <div class="hscroll-head">
+          <h2 class="title" data-split>Autres <span class="accent">projets</span></h2>
+        </div>
+        <div class="hscroll-track">
+        <article class="card">
+          <div class="card-media contain light">
+            <span class="card-num mono">01</span><span class="card-badge mono">En cours</span>
+            <img src="images/oikos105/logo.webp" width="718" height="177" alt="Logo OIKOS 105" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div><h3 class="title-sm">OIKOS 105</h3><p>Site vitrine d’un cabinet d’architecture d’intérieur : entrée par un temple animé en WebGL, réalisations dans un immeuble en 3D.</p></div>
+            <span class="card-cat mono muted">Web · 3D</span>
+          </div>
+          <a class="full" href="oikos105.html" aria-label="Voir le projet OIKOS 105"></a>
+        </article>
+        <article class="card">
+          <div class="card-media">
+            <span class="card-num mono">02</span>
+            <img src="images/saint.archive/logo.webp" width="529" height="395" alt="La croix de 1300SAINT.ARCHIVE" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div><h3 class="title-sm"><span class="nw">1300SAINT.ARCHIVE</span></h3><p>Archive fan gothique : carrousel 3D, cimetière interactif et plus de 120 pages de sons.</p></div>
+            <span class="card-cat mono muted">Web</span>
+          </div>
+          <a class="full" href="saint-archive.html" aria-label="Voir le projet 1300SAINT.ARCHIVE"></a>
+        </article>
+        <article class="card">
+          <div class="card-media contain gem">
+            <span class="card-num mono">03</span>
+            <img src="images/uzi.archive/favicon.svg" width="64" height="64" alt="Le diamant rose de LILUZIVERT.ARCHIVE" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div><h3 class="title-sm"><span class="nw">LILUZIVERT.ARCHIVE</span></h3><p>Archive fan néon : 73 projets, tier list partageable, <span class="nw">mini-lecteur</span> qui suit d’une page à l’autre.</p></div>
+            <span class="card-cat mono muted">Web</span>
+          </div>
+          <a class="full" href="uzi-archive.html" aria-label="Voir le projet LILUZIVERT.ARCHIVE"></a>
+        </article>
+        <article class="card">
+          <div class="card-media contain light">
+            <span class="card-num mono">04</span>
+            <img src="images/ags/logo.webp" width="225" height="225" alt="Logo du club AGS Basket" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div><h3 class="title-sm">AGS Basket</h3><p>Communication du club : posts réseaux sociaux, flyers et visuels pour l’écran de la table de marque.</p></div>
+            <span class="card-cat mono muted">Social media</span>
+          </div>
+          <a class="full" href="ags-basket.html" aria-label="Voir le projet AGS Basket"></a>
+        </article>
+        <article class="card">
+          <div class="card-media contain big">
+            <span class="card-num mono">05</span>
+            <img src="images/yeat-insta/logo.webp" width="758" height="758" alt="Logo du compte Instagram @shmunk1_" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div><h3 class="title-sm">@shmunk1_</h3><p>Compte fan Instagram : 708K vues et 750+ abonnés, sans aucune publicité payante.</p></div>
+            <span class="card-cat mono muted">Contenu</span>
+          </div>
+          <a class="full" href="yeat-insta.html" aria-label="Voir le projet @shmunk1_"></a>
+        </article>
+        </div>
+        <div class="hscroll-progress"><i></i></div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="about">
+        <div>
+          <p class="about-lead" data-scrub>Je viens de la technique, systèmes et réseaux, et je la mets aujourd’hui au service du design, du contenu et du produit. J’aime construire des choses en ligne de bout en bout : l’idée, la maquette, le code, la mise en ligne, puis tout ce qui tourne tout seul derrière.</p>
+          <div class="about-more rv">
+            <p>Étudiant en 2ᵉ année de Bachelor Product Builder IA &amp; <span class="nw">No-Code</span> à Bordeaux Ynov Campus, après un BTS Systèmes Numériques puis un Bachelor Informatique option Infrastructure et Réseaux, réalisé en alternance.</p>
+            <p>Je gère en parallèle les réseaux sociaux d’AGS Basket, mon club, et je conçois mes propres sites et contenus. Je recherche une alternance, au rythme de 3 jours en entreprise et 2 jours à l’école.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <div class="section-head">
+        <h2 class="title" data-split>Compé<span class="accent">tences</span></h2>
+      </div>
+      <ul class="skills">
+        <li class="skill rv"><span class="mono">01</span><h3><span class="nw">UX/UI</span> Design</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>Figma</span></span></span></li>
+        <li class="skill rv"><span class="mono">02</span><h3>Marketing & communication</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>Meta Business Suite</span></span><span class="btn chip" data-magnetic><span>Canva</span></span></span></li>
+        <li class="skill rv"><span class="mono">03</span><h3>Développement web</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>HTML · CSS · JS</span></span><span class="btn chip" data-magnetic><span>GitHub</span></span><span class="btn chip" data-magnetic><span>WordPress</span></span><span class="btn chip" data-magnetic><span><span class="nw">Three.js</span></span></span></span></li>
+        <li class="skill rv"><span class="mono">04</span><h3><span class="nw">No-code</span> & automatisation</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>GitHub Actions</span></span><span class="btn chip" data-magnetic><span>Python</span></span></span></li>
+        <li class="skill rv"><span class="mono">05</span><h3>IA générative</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>Prompting</span></span><span class="btn chip" data-magnetic><span>Création de visuels</span></span></span></li>
+        <li class="skill rv"><span class="mono">06</span><h3>Architecture web</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>Cloudflare</span></span></span></li>
+        <li class="skill rv"><span class="mono">07</span><h3>Direction artistique</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>Suite Adobe</span></span></span></li>
+        <li class="skill rv"><span class="mono">08</span><h3>Brand design</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>Suite Adobe</span></span><span class="btn chip" data-magnetic><span>Canva</span></span></span></li>
+        <li class="skill rv"><span class="mono">09</span><h3>Gestion de projet</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>Notion</span></span></span></li>
+        <li class="skill rv"><span class="mono">10</span><h3>Photographie</h3><span class="skill-tools"><span class="btn chip" data-magnetic><span>Bases</span></span></span></li>
+      </ul>
+    </section>
+
+    <section class="section" id="hobbies">
+      <div class="section-head">
+        <h2 class="title" data-split>Temps <span class="accent">libre</span></h2>
+      </div>
+      <div class="hobbies">
+        <div class="rv">
+          <p class="mono muted hobbies-label">En boucle en ce moment</p>
+          <iframe class="spotify" src="https://open.spotify.com/embed/track/663KAYJ2tUKQhHQLd5LwAz?theme=0" height="152" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="Lecteur Spotify"></iframe><a class="mono muted hobbies-link" href="https://open.spotify.com/track/663KAYJ2tUKQhHQLd5LwAz" target="_blank" rel="noopener">Écouter sur Spotify ↗</a>
+        </div>
+        <div class="rv" style="--d:1">
+          <p class="mono muted hobbies-label">Manette en main</p>
+          <ul class="games"><li><h3>Valorant</h3><span class="mono badge now">En ce moment</span></li><li><h3>Hades II</h3><span class="mono badge now">En ce moment</span></li><li><h3>Need for Speed Rivals</h3><span class="mono badge done">Déjà joué</span></li><li><h3>Need for Speed Heat</h3><span class="mono badge done">Déjà joué</span></li><li><h3>Subnautica</h3><span class="mono badge done">Déjà joué</span></li><li><h3>ARC Raiders</h3><span class="mono badge done">Déjà joué</span></li></ul>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer>
-    <span class="footer-logo">Thomas Eïto</span>
-    <div class="footer-links">
-      <a href="mailto:thomaseito@hotmail.com">thomaseito@hotmail.com</a>
-      <a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener">LinkedIn</a>
+  <section class="contact" id="contact">
+    <h2 class="contact-big split-wrap"><span data-split>Travaillons</span><span class="accent" data-split>ensemble</span></h2>
+    <div class="contact-row rv">
+      <a href="mailto:thomaseito@hotmail.com" class="btn solid" data-magnetic><span><span class="nw">thomaseito@hotmail.com</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener" class="btn" data-magnetic><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+      <a href="docs/CV.pdf" target="_blank" rel="noopener" class="btn" data-magnetic><span>Mon CV</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
     </div>
-    <p>© 2026</p>
-  </footer>
-
+    <footer class="footer mono muted">
+      <span>© 2026 Thomas Eïto</span>
+      <a href="#top">Haut de page ↑</a>
+    </footer>
+  </section>
+  <div class="dock">
+    <div class="dock-seg" role="group" aria-label="Thème"><button data-theme="dark" data-magnetic>Sombre</button><button data-theme="light" data-magnetic>Clair</button></div>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <div class="dock-seg" role="group" aria-label="Langue"><a href="index.html" hreflang="fr" lang="fr" class="lang-fr" data-magnetic>FR</a><a href="en/index.html" hreflang="en" lang="en" class="lang-en" data-magnetic>EN</a></div>
+  </div>
 </body>
 </html>
