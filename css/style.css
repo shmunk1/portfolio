@@ -235,6 +235,8 @@ html:not(.hs) .hscroll-progress { display: none; }
   .footer { grid-template-columns: 1fr; }
   .footer { --te: 12rem; }
   .footer-cols { grid-template-columns: 1fr 1fr; justify-self: stretch; padding-top: 0; }
+  .footer-cols ul { gap: 0; }
+  .footer-cols a, .footer-bar a { padding: .6rem 0; }
 }
 
 /* ── Pages projet ───────────────────────────────────────────── */
@@ -461,7 +463,7 @@ html.menu-open { overflow: hidden; }
 .dock-sep { width: 1px; height: 1.2rem; background: var(--line); }
 .menu-open .dock { opacity: 0; pointer-events: none; }
 @media (max-width: 700px) {
-  .dock button, .dock a { padding: .45rem .65rem; }
+  .dock button, .dock a { padding: .7rem .65rem; }
 }
 .hero { padding-bottom: calc(var(--space) / 2); }
 

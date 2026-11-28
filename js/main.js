@@ -443,7 +443,7 @@
     cv.rebuild = build;
     document.fonts.ready.then(() => { build(); requestAnimationFrame(draw); });
     let rt;
-    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 200); });
+    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (cv.clientWidth !== w || Math.abs(cv.clientHeight - h) > 120) build(); }, 200); }); // évite de reconstruire à chaque défilement mobile (barre d'adresse)
   });
 
   // ── Projets : défilement horizontal épinglé (grand écran seulement) ─
