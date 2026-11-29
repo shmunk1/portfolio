@@ -185,7 +185,7 @@
       const target = url.hash === '#top' ? document.body : document.querySelector(url.hash);
       if (!target) return;
       e.preventDefault();
-      scrollToY(target === document.body ? 0 : target.getBoundingClientRect().top + scrollY);
+      scrollToY(target === document.body ? 0 : target.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0));
       return;
     }
     if (url.origin !== location.origin || !url.pathname.endsWith('.html') && !url.pathname.endsWith('/') || url.href.split('#')[0] === location.href.split('#')[0]) return;
@@ -285,6 +285,7 @@
       const shape = cv.dataset.shape || 'circle';
       dpr = Math.min(devicePixelRatio || 1, 1.5);
       w = cv.clientWidth; h = cv.clientHeight;
+      if (!w || !h) { pts = []; return; } // canvas caché (aperçus sur mobile)
       cv.width = w * dpr; cv.height = h * dpr;
       const full = !!cv.closest('.pn-img'); // petit aperçu : le logo remplit tout le cadre, centré
       gap = full ? 5 : shape === 'blackhole' ? (w < 700 ? 4 : 5) : shape === 'parthenon' || /^(img|inv):/.test(shape) ? (w < 700 ? 6 : 7) : (w < 700 ? 8 : 10);
@@ -296,7 +297,7 @@
         // qui passe devant, côté gauche plus lumineux (effet Doppler). Cadré comme l'image de référence : grand, à droite,
         // un peu rogné par le bord, le disque traverse l'écran vers la gauche
         const small = w < 700;
-        const x = small ? w * .7 : w * .84, y = small ? h * .24 : h * .36;
+        const x = small ? w * .7 : w * .84, y = small ? h * .3 : h * .36;
         const S = Math.min(w * (small ? .24 : .15), h * (small ? .12 : .28)), tilt = -.2, flat = .16;
         const rnd = i => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1; // pseudo-hasard fixe : mêmes stries à chaque rendu
         // halo de lumière déviée (l'arrière du disque, ramené autour de l'ombre)
@@ -327,8 +328,8 @@
         o.globalCompositeOperation = 'source-over';
       } else if (shape === 'parthenon') {
         // temple grec : marches, colonnes cannelées, entablement et fronton
-        const small = w < 700, bw = full ? Math.min(w * .92, h * .92 / .62) : w * (small ? .8 : .46), bh = bw * .62;
-        const x0 = small || full ? (w - bw) / 2 : w * .97 - bw, y0 = full ? (h - bh) / 2 : h * (small ? .3 : .5) - bh / 2;
+        const small = w < 700, bw = full ? Math.min(w * .92, h * .92 / .62) : w * (small ? .7 : .46), bh = bw * .62;
+        const x0 = small || full ? (w - bw) / 2 : w * .97 - bw, y0 = full ? (h - bh) / 2 : h * (small ? .2 : .5) - bh / 2;
         const col = (x, y, cw, ch) => {
           const g = o.createLinearGradient(x, 0, x + cw, 0);
           g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(.35, '#fff'); g.addColorStop(1, 'rgba(255,255,255,.3)');
@@ -361,9 +362,9 @@
         // une image (logo) convertie en trame : le clair devient des points (inv: le sombre, pour un logo sur fond blanc)
         const src = shape.slice(4), im = imgs[src];
         if (!im) { loadImg(src).then(build); return; }
-        const small = w < 700, bw = full ? w * .9 : w * (small ? .8 : .56), bh = full ? h * .9 : h * (small ? .5 : 1.05);
+        const small = w < 700, bw = full ? w * .9 : w * (small ? .8 : .56), bh = full ? h * .9 : h * (small ? .3 : 1.05);
         const k = Math.min(bw / im.width, bh / im.height), iw = im.width * k, ih = im.height * k;
-        const ix = small || full ? (w - iw) / 2 : w * .96 - iw, iy = full ? (h - ih) / 2 : h * (small ? .3 : .5) - ih / 2;
+        const ix = small || full ? (w - iw) / 2 : w * .96 - iw, iy = full ? (h - ih) / 2 : h * (small ? .2 : .5) - ih / 2;
         o.drawImage(im, ix, iy, iw, ih);
         const d = o.getImageData(0, 0, w, h);
         for (let i = 0; i < d.data.length; i += 4) {
@@ -380,17 +381,18 @@
         g.addColorStop(0, '#fff'); g.addColorStop(.75, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
         o.fillStyle = g; o.beginPath(); o.arc(x, y, r, 0, 7); o.fill();
       } else {
-        let size = Math.min(h * .8, w * 1.5 / Math.max(shape.length, 1));
+        const fit = cv.matches('.menu-num, .footer-te'), left = cv.classList.contains('footer-te'); // footer : TE calé à gauche
+        const top = !full && !fit && w < 700; // mobile : le texte passe au-dessus du titre, centré
+        let size = top ? Math.min(h * .34, w * 1.1 / Math.max(shape.length, 1)) : Math.min(h * .8, w * 1.5 / Math.max(shape.length, 1));
         const font = () => { o.font = `${size}px "Anton", Impact, sans-serif`; return o.measureText(shape); };
         let m = font();
         // menu : les chiffres remplissent tout le cadre (même hauteur que la liste)
-        const fit = cv.matches('.menu-num, .footer-te'), left = cv.classList.contains('footer-te'); // footer : TE calé à gauche
         if (fit) { size *= Math.min(h * .97 / (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent), w * .98 / m.width); m = font(); }
-        o.textAlign = full ? 'center' : left ? 'left' : 'right'; o.textBaseline = fit ? 'alphabetic' : 'middle';
+        o.textAlign = full || top ? 'center' : left ? 'left' : 'right'; o.textBaseline = fit ? 'alphabetic' : 'middle';
         const g = o.createLinearGradient(0, h * .1, 0, h * .9);
         g.addColorStop(0, '#fff'); g.addColorStop(1, 'rgba(255,255,255,.25)');
         o.fillStyle = g;
-        o.fillText(shape, full ? w / 2 : left ? w * .01 : w * .98, fit ? (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 : h * .58);
+        o.fillText(shape, full || top ? w / 2 : left ? w * .01 : w * .98, fit ? (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2 : top ? h * .26 : h * .58);
       }
       const data = o.getImageData(0, 0, w, h).data;
       pts = [];
@@ -406,7 +408,7 @@
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
     const draw = t => {
       requestAnimationFrame(draw);
-      if (!visible || cv.closest('.menu:not(.open)')) return;
+      if (!visible || !pts.length || cv.closest('.menu:not(.open)')) return;
       const r = cv.getBoundingClientRect();
       let mx = mouse.x - r.left, my = mouse.y - r.top;
       const R = 130, box = cv.parentElement;
@@ -469,6 +471,10 @@
       bar.style.setProperty('--p', p);
     };
     addEventListener('scroll', move, { passive: true });
+    // mobile : les cartes se font glisser au doigt, la barre montre la part déjà vue
+    const swipe = () => { if (!html.classList.contains('hs')) bar.style.setProperty('--p', (track.scrollLeft + track.clientWidth) / track.scrollWidth); };
+    track.addEventListener('scroll', swipe, { passive: true });
+    addEventListener('resize', swipe); swipe();
     addEventListener('resize', size);
     addEventListener('load', size);
     size();

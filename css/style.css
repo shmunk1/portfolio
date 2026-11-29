@@ -523,3 +523,52 @@ html.light body::after { opacity: .04; }
 
 /* la place de la barre de défilement reste réservée : ouvrir le menu (qui bloque le défilement) ne décale plus la page */
 html { scrollbar-gutter: stable; }
+
+/* ── Mobile ───────────────────────────────────────────────────── */
+/* écran tactile : pas d'effet de survol qui reste collé après un tap */
+@media (hover: none) {
+  .skill:hover { color: inherit; }
+  .skill:hover::before { transform: scaleY(0); }
+  .skill:hover h3 { transform: none; }
+}
+/* projets (tablette et mobile) : carrousel à faire glisser au doigt, une carte aimantée à la fois */
+@media (max-width: 899px) {
+  html:not(.hs) .hscroll-track { flex-direction: row; width: auto; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); overscroll-behavior-x: contain; scrollbar-width: none; }
+  .hscroll-track::-webkit-scrollbar { display: none; }
+  html:not(.hs) .card { width: min(80vw, 420px); scroll-snap-align: start; }
+  html:not(.hs) .hscroll-progress { display: block; }
+}
+@media (max-width: 700px) {
+  /* barre du haut opaque : le texte ne passe plus sous le logo et le bouton */
+  .nav { padding-block: 1rem; background: linear-gradient(var(--bg) calc(100% - 1.25rem), transparent); }
+  .nav-clock { display: none; }
+  section[id] { scroll-margin-top: 2rem; }
+  /* héros : le nom en deux lignes géantes, le trou noir au-dessus */
+  .hero-name .r2 { display: block; }
+  .hero-name { line-height: .84; }
+  .hero-tag { margin-bottom: 1rem; }
+  /* parcours : moins de vide, l'année fixée sous la barre du haut */
+  .years-side { top: 4rem; padding-block: .5rem; }
+  .years-item { min-height: 40svh; }
+  .years-item.on { transform: none; }
+  /* menu : les mots tiennent dans l'écran, les boutons passent à la ligne, Sombre/Clair/FR/EN en bas */
+  .menu { padding-bottom: 6rem; }
+  .menu-num { display: none; }
+  .menu-list a { font-size: min(clamp(2.6rem, 9vh, 7.5rem), 12.5vw); }
+  .menu.open .menu-list li.on a { transform: none; }
+  .menu-foot > span:empty { display: none; }
+  .menu-social { flex-wrap: wrap; }
+  .menu-social .btn { padding: .8rem 1.2rem; }
+  /* la barre Sombre/Clair/FR/EN ne vit plus que dans le menu ouvert */
+  .dock { bottom: max(1.25rem, env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; transition: opacity .3s; }
+  .menu-open .dock { opacity: 1; pointer-events: auto; transition: opacity .5s .5s; }
+  /* pages projet : le héros remplit l'écran, le logo en points au-dessus du titre */
+  .p-hero { min-height: 100svh; padding-top: 6rem; }
+  /* projet précédent / suivant : l'un sous l'autre, les noms longs tiennent sur la ligne */
+  .pn { grid-template-columns: 1fr; }
+  .pn-link { padding-block: 2.5rem; }
+  .pn-link.prev { border-right: 0; }
+  .pn-link.next { border-left: 0; border-top: 1px solid var(--line); }
+  .pn-name { font-size: min(2.6rem, 10vw); }
+  .pn-all { grid-row: 3; }
+}
