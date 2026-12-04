@@ -16,11 +16,12 @@
   }, { passive: true });
   // un lecteur intégré (Spotify) ne renvoie aucun évènement à la page quand la souris y entre :
   // si la page ne reçoit plus rien alors que la souris filait vers le lecteur, on considère qu'elle y est entrée
-  (function watchFrames() {
+  const frames = $$('iframe');
+  if (frames.length) (function watchFrames() {
     requestAnimationFrame(watchFrames);
     if (!mouse.in || performance.now() - mouse.t < 50) return;
     const px = mouse.x + (mouse.vx || 0) * 60, py = mouse.y + (mouse.vy || 0) * 60;
-    for (const f of document.querySelectorAll('iframe')) {
+    for (const f of frames) {
       const r = f.getBoundingClientRect();
       if (px >= r.left - 2 && px <= r.right + 2 && py >= r.top - 2 && py <= r.bottom + 2) { mouse.in = false; break; }
     }
@@ -29,10 +30,6 @@
   // un lecteur intégré (Spotify) prend la souris : le curseur du site disparaît, il revient dès qu'on ressort
   document.addEventListener('mouseout', e => { if (!e.relatedTarget) mouse.in = false; });
   document.addEventListener('mouseover', e => { if (e.target.tagName === 'IFRAME') mouse.in = false; });
-
-  // ── Protection : pas de clic droit ni de glisser d'image ─────
-  addEventListener('contextmenu', e => e.preventDefault());
-  addEventListener('dragstart', e => e.preventDefault());
 
   // ── Titres découpés en lettres (animées ligne par ligne) ─────
   // <h1 data-split>Ligne 1<br>Ligne 2</h1> : chaque <br> = une ligne masquée
@@ -66,7 +63,7 @@
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -12% 0px' });
-  const watch = () => $$('.rv, .split:not([data-hold]), .line-in, .clip-in').forEach(el => io.observe(el));
+  const watch = () => $$('.rv, .split:not([data-hold]), .clip-in').forEach(el => io.observe(el));
 
   // ── Préchargement (accueil) : compteur 000 → 100 puis le panneau remonte ─
   const loader = document.querySelector('.loader');
@@ -138,37 +135,6 @@
     const [i, f] = JSON.parse(langPos);
     const go = () => { const b = $$('main > *, body > .contact')[i]; if (b) scrollTo(0, b.getBoundingClientRect().top + scrollY + f * b.offsetHeight); };
     go(); document.fonts.ready.then(go); addEventListener('load', () => setTimeout(go, 50));
-  }
-
-  // ── Défilement doux à la molette : la page glisse puis ralentit, et rebondit un peu tout en haut / tout en bas ─
-  if (fine && !reduce) {
-    let target = scrollY, cur = scrollY, over = 0, running = false;
-    const layers = () => $$('main, body > .contact');
-    const maxY = () => document.documentElement.scrollHeight - innerHeight;
-    const loop = () => {
-      cur += (target - cur) * .11;
-      over *= .86; // le dépassement revient doucement à zéro
-      if (Math.abs(target - cur) < .4) cur = target;
-      if (Math.abs(over) < .3) over = 0;
-      scrollTo(0, cur);
-      layers().forEach(l => { l.style.transform = over ? `translate3d(0, ${-over}px, 0)` : ''; });
-      if (cur !== target || over) requestAnimationFrame(loop); else running = false;
-    };
-    addEventListener('wheel', e => {
-      if (e.ctrlKey || html.classList.contains('menu-open') || e.target.closest('iframe, select')) return;
-      e.preventDefault();
-      if (!running) { target = cur = scrollY; }
-      const d = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaY;
-      const next = target + d, m = maxY();
-      if ((next < 0 && target <= 0) || (next > m && target >= m)) {
-        // déjà au bout : petit dépassement amorti, limité à 90 px
-        over = Math.max(-90, Math.min(90, over + d * .25 * (1 - Math.abs(over) / 90)));
-      }
-      target = Math.max(0, Math.min(m, next));
-      if (!running) { running = true; requestAnimationFrame(loop); }
-    }, { passive: false });
-    // clavier, barre de défilement ou ancre : on repart de la position réelle
-    addEventListener('scroll', () => { if (!running) target = cur = scrollY; }, { passive: true });
   }
 
   // ── Rideau entre les pages du portfolio ──────────────────────
@@ -288,10 +254,10 @@
       if (!w || !h) { pts = []; return; } // canvas caché (aperçus sur mobile)
       cv.width = w * dpr; cv.height = h * dpr;
       const full = !!cv.closest('.pn-img'); // petit aperçu : le logo remplit tout le cadre, centré
-      gap = full ? 5 : shape === 'blackhole' ? (w < 700 ? 4 : 5) : shape === 'parthenon' || /^(img|inv):/.test(shape) ? (w < 700 ? 6 : 7) : (w < 700 ? 8 : 10);
+      gap = full ? 5 : shape === 'blackhole' ? (w < 700 ? 4 : 5) : /^(img|inv):/.test(shape) ? (w < 700 ? 6 : 7) : (w < 700 ? 8 : 10);
       const off = document.createElement('canvas');
       off.width = w; off.height = h;
-      const o = off.getContext('2d');
+      const o = off.getContext('2d', { willReadFrequently: true });
       if (shape === 'blackhole') {
         // trou noir façon Interstellar : anneau de lumière déviée autour de l'ombre, disque d'accrétion aplati
         // qui passe devant, côté gauche plus lumineux (effet Doppler). Cadré comme l'image de référence : grand, à droite,
@@ -326,38 +292,6 @@
         dop.addColorStop(0, '#fff'); dop.addColorStop(.45, '#fff'); dop.addColorStop(1, 'rgba(255,255,255,.45)');
         o.globalCompositeOperation = 'destination-in'; o.fillStyle = dop; o.fillRect(0, 0, w, h);
         o.globalCompositeOperation = 'source-over';
-      } else if (shape === 'parthenon') {
-        // temple grec : marches, colonnes cannelées, entablement et fronton
-        const small = w < 700, bw = full ? Math.min(w * .92, h * .92 / .62) : w * (small ? .7 : .46), bh = bw * .62;
-        const x0 = small || full ? (w - bw) / 2 : w * .97 - bw, y0 = full ? (h - bh) / 2 : h * (small ? .2 : .5) - bh / 2;
-        const col = (x, y, cw, ch) => {
-          const g = o.createLinearGradient(x, 0, x + cw, 0);
-          g.addColorStop(0, 'rgba(255,255,255,.45)'); g.addColorStop(.35, '#fff'); g.addColorStop(1, 'rgba(255,255,255,.3)');
-          o.fillStyle = g; o.fillRect(x, y, cw, ch);
-        };
-        o.fillStyle = '#fff';
-        // fronton
-        o.beginPath(); o.moveTo(x0 + bw * .02, y0 + bh * .24); o.lineTo(x0 + bw / 2, y0); o.lineTo(x0 + bw * .98, y0 + bh * .24); o.closePath(); o.fill();
-        o.globalCompositeOperation = 'destination-out';
-        o.beginPath(); o.moveTo(x0 + bw * .1, y0 + bh * .215); o.lineTo(x0 + bw / 2, y0 + bh * .05); o.lineTo(x0 + bw * .9, y0 + bh * .215); o.closePath();
-        o.globalAlpha = .55; o.fill(); o.globalAlpha = 1;
-        o.globalCompositeOperation = 'source-over';
-        // entablement (architrave + frise à triglyphes)
-        o.fillRect(x0, y0 + bh * .25, bw, bh * .05);
-        o.fillStyle = 'rgba(255,255,255,.7)'; o.fillRect(x0 + bw * .01, y0 + bh * .31, bw * .98, bh * .06);
-        o.fillStyle = '#fff';
-        for (let i = 0; i < 16; i++) o.fillRect(x0 + bw * (.02 + i * .061), y0 + bh * .31, bw * .022, bh * .06);
-        o.fillRect(x0 + bw * .01, y0 + bh * .375, bw * .98, bh * .035);
-        // colonnes
-        const n = 8, cw = bw * .062, top = y0 + bh * .42, ch = bh * .43;
-        for (let i = 0; i < n; i++) {
-          const x = x0 + bw * .05 + i * (bw * .9 - cw) / (n - 1);
-          o.fillStyle = '#fff'; o.fillRect(x - cw * .15, top, cw * 1.3, bh * .02);
-          col(x, top + bh * .02, cw, ch);
-        }
-        // marches
-        o.fillStyle = '#fff';
-        [[.02, .87, .04], [0, .915, .04], [-.02, .96, .04]].forEach(([dx, yy, hh]) => o.fillRect(x0 + bw * dx, y0 + bh * yy, bw * (1 - dx * 2), bh * hh));
       } else if (/^(img|inv):/.test(shape)) {
         // une image (logo) convertie en trame : le clair devient des points (inv: le sombre, pour un logo sur fond blanc)
         const src = shape.slice(4), im = imgs[src];
@@ -530,7 +464,7 @@
   const themeBtns = $$('[data-theme]');
   const setTheme = t => {
     html.classList.toggle('light', t === 'light');
-    themeBtns.forEach(b => b.classList.toggle('on', b.dataset.theme === t));
+    themeBtns.forEach(b => { b.classList.toggle('on', b.dataset.theme === t); b.setAttribute('aria-pressed', b.dataset.theme === t); });
     ink = getComputedStyle(html).getPropertyValue('--text').trim();
     try { localStorage.setItem('theme', t); } catch (e) {}
   };
@@ -545,20 +479,17 @@
         { duration: 750, easing: 'cubic-bezier(.76,0,.24,1)', pseudoElement: '::view-transition-new(root)' });
     });
   }));
-  themeBtns.forEach(b => b.classList.toggle('on', b.dataset.theme === (html.classList.contains('light') ? 'light' : 'dark')));
-  $$('.lang-' + (EN ? 'en' : 'fr')).forEach(a => a.classList.add('on'));
+  themeBtns.forEach(b => { const on = b.dataset.theme === (html.classList.contains('light') ? 'light' : 'dark'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
 
-  // ── Image de couverture : léger dézoom au défilement ─────────
-  $$('.p-cover img, .p-cover video').forEach(m => {
-    if (reduce) return;
-    const update = () => {
-      const r = m.parentElement.getBoundingClientRect();
-      const p = Math.min(Math.max(1 - r.top / innerHeight, 0), 1);
-      m.style.transform = `scale(${1.15 - p * .15})`;
-    };
-    addEventListener('scroll', update, { passive: true });
-    update();
+  // ── Copier l'e-mail (pour ceux qui n'ont pas de logiciel de mail) ─
+  $$('[data-copy]').forEach(b => {
+    const label = b.querySelector('span'), txt = label.textContent;
+    b.addEventListener('click', () => navigator.clipboard.writeText(b.dataset.copy).then(() => {
+      label.textContent = T('Copié !', 'Copied!');
+      setTimeout(() => { label.textContent = txt; }, 2000);
+    }, () => {}));
   });
+  $$('.lang-' + (EN ? 'en' : 'fr')).forEach(a => a.classList.add('on'));
 
   // ── Vidéos : lecture seulement quand elles sont visibles ─────
   const vio = new IntersectionObserver(es => es.forEach(e => {
@@ -582,8 +513,8 @@
     }));
   }
 
-  // ── Heure de Bordeaux (navigation et menu) ──────────────────────
-  const clocks = $$('.nav-clock, .menu-clock');
+  // ── Heure de Bordeaux (barre du haut) ──────────────────────
+  const clocks = $$('.nav-clock');
   const f = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
   const tick = () => clocks.forEach(c => { c.textContent = f.format(new Date()); });
   tick(); setInterval(tick, 15000);

@@ -5,15 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Page introuvable — Thomas Eïto</title>
   <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0b0b0b" />
   <link rel="icon" type="image/svg+xml" href="/portfolio/favicon.svg" />
   <link rel="stylesheet" href="/portfolio/css/style.css" />
+  <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}</script>
+  <style>
+    .nf-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1.5rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+    .nf-links a { font-weight: 500; transition: color .3s; }
+    .nf-links a:hover { color: var(--accent); }
+  </style>
 </head>
 <body>
   <main class="p-hero" style="min-height:100svh">
-    <p class="mono muted">Erreur 404</p>
-    <h1 class="p-title">Page<br><span class="accent">perdue</span></h1>
-    <p class="muted" style="margin-bottom:2rem">Cette page n'existe pas ou a été déplacée.</p>
-    <div><a href="/portfolio/" class="btn solid"><span>Retour à l'accueil</span></a></div>
+    <p class="mono muted" data-en="Error 404">Erreur 404</p>
+    <h1 class="p-title"><span data-en="Page">Page</span><br><span class="accent" data-en="lost">perdue</span></h1>
+    <p class="muted" style="margin-bottom:2rem" data-en="This page doesn’t exist or has been moved.">Cette page n’existe pas ou a été déplacée.</p>
+    <div><a href="/portfolio/" class="btn solid" data-home><span data-en="Back to home">Retour à l’accueil</span></a></div>
+    <nav class="nf-links" aria-label="Projets">
+      <span class="mono muted" data-en="Projects">Projets</span>
+      <a href="/portfolio/yeat-archive.html">YEAT.ARCHIVE</a>
+      <a href="/portfolio/oikos105.html">OIKOS 105</a>
+      <a href="/portfolio/saint-archive.html">1300SAINT.ARCHIVE</a>
+      <a href="/portfolio/uzi-archive.html">LILUZIVERT.ARCHIVE</a>
+      <a href="/portfolio/ags-basket.html">AGS Basket</a>
+      <a href="/portfolio/yeat-insta.html">@shmunk1_</a>
+    </nav>
   </main>
+  <script>
+    // adresse en /en/ : la page passe en anglais et les liens mènent à la version anglaise
+    if (location.pathname.indexOf('/portfolio/en/') === 0) {
+      document.documentElement.lang = 'en';
+      document.title = 'Page not found — Thomas Eïto';
+      document.querySelectorAll('[data-en]').forEach(function (el) { el.textContent = el.dataset.en; });
+      document.querySelectorAll('a[href^="/portfolio/"]').forEach(function (a) { a.href = a.getAttribute('href').replace('/portfolio/', '/portfolio/en/'); });
+    }
+  </script>
 </body>
 </html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 25 460 370" width="460" height="370">
+  <!-- logo OIKOS 105 en blanc sur fond transparent, pour la trame en points (data-shape="img:…") -->
+  <g stroke="#fff" stroke-width="14" fill="none">
+    <line x1="71" y1="35" x2="71" y2="387"/>
+    <line x1="48" y1="341" x2="457" y2="341"/>
+  </g>
+  <polygon fill="#fff" points="73,82 152,82 152,245 307,82 397,82 252,238 332,341 236,341 200,295 155,341 73,341"/>
+  <g transform="matrix(0,-1,1,0,410,300)" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="square">
+    <path d="M30 0 V75 M30 0 L12 14 M10 75 H48"/>
+    <ellipse cx="82" cy="37.5" rx="24" ry="36"/>
+    <path d="M170 3 H128 L126 33 C138 27 172 27 172 52 C172 75 135 78 122 67"/>
+  </g>
+</svg>

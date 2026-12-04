@@ -4,16 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OIKOS 105 — Thomas Eïto</title>
-  <meta name="description" content="OIKOS 105 — showcase site for an interior architecture studio: Figma mockup, WebGL animated temple, 3D building in Three.js. Work in progress by Thomas Eïto." />
+  <meta name="description" content="OIKOS 105 — showcase site for an interior architecture studio: Figma mockup, 2D floor plan home page, 3D building in Three.js. Work in progress by Thomas Eïto." />
   <meta name="theme-color" content="#0b0b0b" />
   <link rel="canonical" href="https://shmunk1.github.io/portfolio/en/oikos105.html" />
+  <link rel="alternate" hreflang="fr" href="https://shmunk1.github.io/portfolio/oikos105.html" />
+  <link rel="alternate" hreflang="en" href="https://shmunk1.github.io/portfolio/en/oikos105.html" />
+  <link rel="alternate" hreflang="x-default" href="https://shmunk1.github.io/portfolio/oikos105.html" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:site_name" content="Thomas Eïto — Portfolio" />
   <meta property="og:title" content="OIKOS 105 — Thomas Eïto" />
-  <meta property="og:description" content="OIKOS 105 — showcase site for an interior architecture studio: Figma mockup, WebGL animated temple, 3D building in Three.js. Work in progress by Thomas Eïto." />
+  <meta property="og:description" content="OIKOS 105 — showcase site for an interior architecture studio: Figma mockup, 2D floor plan home page, 3D building in Three.js. Work in progress by Thomas Eïto." />
   <meta property="og:url" content="https://shmunk1.github.io/portfolio/en/oikos105.html" />
-  <meta property="og:image" content="https://shmunk1.github.io/portfolio/images/og.jpg" />
+  <meta property="og:image" content="https://shmunk1.github.io/portfolio/images/oikos105/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
   <link rel="preload" href="../fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -48,7 +53,7 @@
 
   <main id="top">
     <section class="p-hero">
-      <canvas class="dots" data-shape="parthenon" aria-hidden="true"></canvas>
+      <canvas class="dots" data-shape="img:images/oikos105/logo.svg" aria-hidden="true"></canvas>
       <p class="mono muted rv">Work in progress · Web · 3D · Motion</p>
       <h1 class="p-title" data-split>Oikos<br><span class="accent">105</span></h1>
       <div class="p-meta rv"><div><span class="mono muted">Year</span><b>2026</b></div><div><span class="mono muted">Role</span><b>Mockup, dev, 3D, motion</b></div><div><span class="mono muted">Stack</span><b>Vanilla JS · <span class="nw">Three.js</span> · Remotion</b></div><div><span class="mono muted">Status</span><b>In development</b></div></div>
@@ -57,7 +62,7 @@
 
     <section class="section">
       <div class="p-intro">
-        <p class="lead rv">The showcase site of an interior architecture studio in La Rochelle and on the Île de Ré. An <span class="nw">11-page</span> Figma mockup, then a site you enter through a Greek temple, where the projects stack up in a 3D building.</p>
+        <p class="lead rv">The showcase site of an interior architecture studio in La Rochelle and on the Île de Ré. An <span class="nw">11-page</span> Figma mockup, then a site you enter through a 2D floor plan (each room leads to a page), where the projects stack up in a 3D building.</p>
       </div>
       <div class="facts"><div class="rv" style="--d:0"><h3 class="mono accent">Context</h3><p>Commissioned by OIKOS 105, an interior architecture studio: a site that makes you want to step inside, like the spaces the studio designs.</p></div><div class="rv" style="--d:1"><h3 class="mono accent">My role</h3><p>Figma mockup, animation direction, development of every page, 3D scenes and logo animation.</p></div><div class="rv" style="--d:2"><h3 class="mono accent">Where it stands</h3><p>Mockup finished, development well underway. The real projects (copy and photos) still need adding before the official launch.</p></div></div>
     </section>
@@ -69,7 +74,6 @@
       <div class="stack">
         <div class="rv" style="--d:0"><span class="mono accent">Front</span><b>HTML, CSS, vanilla JavaScript</b><p>No build step: 9 pages (home, services, projects, project, about, studio life, contact, legal notice, privacy).</p></div>
         <div class="rv" style="--d:1"><span class="mono accent">3D</span><b><span class="nw">Three.js</span> (WebGL)</b><p>The projects building and its interiors; the library is hosted on the site, with no external CDN.</p></div>
-        <div class="rv" style="--d:2"><span class="mono accent">Shaders</span><b>Custom WebGL</b><p>The “living” temple: sea swell, wind in the shrubs and the image revealing itself like ink.</p></div>
         <div class="rv" style="--d:0"><span class="mono accent">Motion</span><b>Remotion (React, TypeScript)</b><p>The logo animation (intro and outro) generated from code, in the brand colors.</p></div>
         <div class="rv" style="--d:1"><span class="mono accent">Hosting</span><b>Cloudflare Workers</b><p>Static site, custom 404 page, and hidden from search engines while under construction.</p></div>
         <div class="rv" style="--d:2"><span class="mono accent">Design</span><b>Figma</b><p>Complete <span class="nw">11-page</span> mockup, approved before development.</p></div>
@@ -81,9 +85,7 @@
         <h2 class="title" data-split>What the <span class="accent">site</span> does</h2>
       </div>
       <ol class="feats">
-        <li class="rv"><h3>Entering through the temple</h3><p>Each entrance of the temple leads to a page of the site; on hover the letters scramble and settle on the right word, and a click opens the page in a white fade.</p></li>
-        <li class="rv"><h3>Living temple</h3><p>The images are redrawn in WebGL: an <span class="nw">organic-edged</span> reveal, swell and reflections on the sea, gusts of wind in the shrubs. Without WebGL or with reduced motion, the image stays still.</p></li>
-        <li class="rv"><h3>Parallax</h3><p>Sky, sea and temple move at different depths, following the mouse or the tilt of the phone.</p></li>
+        <li class="rv"><h3>2D floor plan home page</h3><p>The home page is the floor plan of an interior: each room is a page of the site (services, projects, about, studio life, contact), with its name and a short description on hover.</p></li>
         <li class="rv"><h3>Projects building</h3><p>One floor = one project. Every floor is furnished (shop, offices, living room, kitchen, hotel, restaurant, library, gallery); on hover its ceiling lights turn on, and the camera moves down the façade as you scroll. The views are <span class="nw">pre-rendered</span> to stay smooth on <span class="nw">low-end</span> computers.</p></li>
         <li class="rv"><h3>Generated project pages</h3><p>A single template page <span class="nw">(projet.html?etage=3)</span> filled from a data file.</p></li>
         <li class="rv"><h3>Contact and booking</h3><p>Live field validation, a <span class="nw">3-month</span> calendar of working days, FAQ accordion and custom dropdowns.</p></li>
@@ -96,10 +98,6 @@
         <h2 class="title" data-split>The project in <span class="accent">pictures</span></h2>
       </div>
       <div class="shots">
-        <div class="shot">
-          <div class="shot-media clip-in"><video src="../images/oikos105/temple.mp4" poster="../images/oikos105/temple.webp" width="1280" height="720" muted loop playsinline preload="none" aria-label="OIKOS 105 landing page"></video></div>
-          <div class="rv"><span class="mono accent">Site</span><h3 class="title-sm">Landing page</h3><p>The temple on its cliff: each entrance between the columns opens a part of the site.</p></div>
-        </div>
         <div class="shot">
           <div class="shot-media clip-in"><img class="zoom" src="../images/oikos105/apercu.webp" width="1440" height="810" alt="Figma mockup of the OIKOS 105 home page" loading="lazy" /></div>
           <div class="rv"><span class="mono accent">Figma</span><h3 class="title-sm">Mockup</h3><p>The <span class="nw">11-page</span> Figma mockup the whole build is based on.</p></div>
@@ -118,6 +116,7 @@
     <h2 class="contact-big split-wrap"><span data-split>Let’s work</span><span class="accent" data-split>together</span></h2>
     <div class="contact-row rv">
       <a href="mailto:thomaseito@hotmail.com" class="btn solid" data-magnetic><span><span class="nw">thomaseito@hotmail.com</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <button type="button" class="btn" data-copy="thomaseito@hotmail.com" data-magnetic><span>Copy email</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
       <a href="https://www.linkedin.com/in/thomas-e%C3%AFto-2b0ab3396/" target="_blank" rel="noopener" class="btn" data-magnetic><span>LinkedIn</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
       <a href="../docs/CV.pdf" target="_blank" rel="noopener" class="btn" data-magnetic><span>My resume</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
     </div>
