@@ -244,15 +244,6 @@
     im.onload = () => { imgs[src] = im; r(); };
     im.src = new URL(src, root).href;
   }));
-  // image d'un point, dessinée une fois par couleur (refaite si le mode clair change l'encre)
-  let sprInk, spr;
-  const dotSprite = () => {
-    if (sprInk === ink) return spr;
-    spr = document.createElement('canvas'); spr.width = spr.height = 16;
-    const s = spr.getContext('2d');
-    s.fillStyle = sprInk = ink; s.beginPath(); s.arc(8, 8, 8, 0, 6.2832); s.fill();
-    return spr;
-  };
   $$('canvas.dots').forEach(cv => {
     const ctx = cv.getContext('2d');
     let pts = [], buckets = [], w, h, dpr, gap;
@@ -343,11 +334,11 @@
         const a = data[((y | 0) * w + (x | 0)) * 4 + 3] / 255 * data[((y | 0) * w + (x | 0)) * 4] / 255;
         if (a > .04) pts.push({ x, y, ox: x, oy: y, a });
       }
-      cv._n = pts.length;
+      cv._n = pts.length; base = null;
       buckets = Array.from({ length: 8 }, () => []);
       pts.forEach(p => { p.r = Math.pow(p.a, shape === 'blackhole' ? 1 : 1.4) * gap * (shape === 'blackhole' ? .6 : .44); p.ph = p.ox * .012 + p.oy * .008; buckets[Math.min(7, p.a * 8 | 0)].push(p); });
     };
-    let visible = true;
+    let visible = true, base, baseInk, dirty;
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
     const draw = t => {
       requestAnimationFrame(draw);
@@ -362,28 +353,67 @@
         mx = (dx * m.a + dy * m.b) / k / k + w / 2; my = (-dx * m.b + dy * m.a) / k / k + h / 2;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      const spr = dotSprite();
       const near = mouse.in && !reduce && mx > -R && my > -R && mx < w + R && my < h + R;
-      // chaque point = un tampon de l'image du point (drawImage), bien plus léger que des milliers d'arc() à remplir
-      for (let b = 0; b < 8; b++) {
-        const bucket = buckets[b];
-        if (!bucket.length) continue;
-        ctx.globalAlpha = .25 + (b + .5) / 8 * .6;
-        for (const p of bucket) {
-          let tx = p.ox, ty = p.oy;
-          if (near) {
-            const dx = p.ox - mx, dy = p.oy - my;
-            if (dx < R && dx > -R && dy < R && dy > -R) {
-              const d = Math.hypot(dx, dy);
-              if (d < R) { const f = (1 - d / R) ** 2 * 38; tx += dx / (d || 1) * f; ty += dy / (d || 1) * f; }
-            }
+      const move = p => {
+        let tx = p.ox, ty = p.oy;
+        if (near) {
+          const dx = p.ox - mx, dy = p.oy - my;
+          if (dx < R && dx > -R && dy < R && dy > -R) {
+            const d = Math.hypot(dx, dy);
+            if (d < R) { const f = (1 - d / R) ** 2 * 38; tx += dx / (d || 1) * f; ty += dy / (d || 1) * f; }
           }
-          p.x += (tx - p.x) * .12; p.y += (ty - p.y) * .12;
-          const rad = Math.max(.6, p.r * (reduce ? 1 : .85 + .15 * Math.sin(t / 900 + p.ph)));
-          ctx.drawImage(spr, p.x - rad, p.y - rad, rad * 2, rad * 2);
+        }
+        p.x += (tx - p.x) * .12; p.y += (ty - p.y) * .12;
+        if (tx === p.ox && ty === p.oy && Math.abs(p.x - tx) < .15 && Math.abs(p.y - ty) < .15) { p.x = tx; p.y = ty; }
+      };
+      // un seul tracé par niveau de transparence (8 au lieu de milliers)
+      const paint = (c, keep, rad) => {
+        c.fillStyle = ink;
+        for (let b = 0; b < 8; b++) {
+          c.globalAlpha = .25 + (b + .5) / 8 * .6;
+          c.beginPath();
+          for (const p of buckets[b]) if (keep(p)) { const r = rad(p); c.moveTo(p.x + r, p.y); c.arc(p.x, p.y, r, 0, 6.2832); }
+          c.fill();
+        }
+        c.globalAlpha = 1;
+      };
+      if (pts.length < 4000) {
+        // petite trame : tout est redessiné, avec la respiration des points
+        ctx.clearRect(0, 0, w, h);
+        pts.forEach(move);
+        paint(ctx, () => true, p => Math.max(.6, p.r * (reduce ? 1 : .85 + .15 * Math.sin(t / 900 + p.ph))));
+        return;
+      }
+      // grande trame (trou noir, ~13 000 points) : tout redessiner coûtait ~28 ms par image.
+      // On garde une image fixe de la trame au repos, et on ne redessine que la zone des points qui bougent.
+      if (!base || baseInk !== ink) {
+        base = document.createElement('canvas'); base.width = w * dpr; base.height = h * dpr;
+        const b = base.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pts.forEach(p => { p.x = p.ox; p.y = p.oy; });
+        paint(b, () => true, p => Math.max(.6, p.r));
+        baseInk = ink; dirty = true;
+      }
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of pts) {
+        if (!near && p.x === p.ox && p.y === p.oy) continue;
+        move(p);
+        if (p.x !== p.ox || p.y !== p.oy) {
+          x0 = Math.min(x0, p.x, p.ox); x1 = Math.max(x1, p.x, p.ox);
+          y0 = Math.min(y0, p.y, p.oy); y1 = Math.max(y1, p.y, p.oy);
         }
       }
+      if (x1 < x0 && !dirty) return; // rien ne bouge : rien à dessiner
+      ctx.clearRect(0, 0, w, h);
+      if (x1 < x0) { ctx.drawImage(base, 0, 0, w, h); dirty = false; return; }
+      x0 -= gap; y0 -= gap; x1 += gap; y1 += gap;
+      // l'image fixe partout sauf dans la zone qui bouge…
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip('evenodd');
+      ctx.drawImage(base, 0, 0, w, h); ctx.restore();
+      // …où l'on redessine les points (et leurs voisins qui débordent sur la zone)
+      ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, x1 - x0, y1 - y0); ctx.clip();
+      paint(ctx, p => p.ox > x0 - gap && p.ox < x1 + gap && p.oy > y0 - gap && p.oy < y1 + gap, p => Math.max(.6, p.r));
+      ctx.restore();
+      dirty = true;
     };
     cv.rebuild = build;
     document.fonts.ready.then(() => { build(); requestAnimationFrame(draw); });
