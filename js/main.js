@@ -244,6 +244,15 @@
     im.onload = () => { imgs[src] = im; r(); };
     im.src = new URL(src, root).href;
   }));
+  // image d'un point, dessinée une fois par couleur (refaite si le mode clair change l'encre)
+  let sprInk, spr;
+  const dotSprite = () => {
+    if (sprInk === ink) return spr;
+    spr = document.createElement('canvas'); spr.width = spr.height = 16;
+    const s = spr.getContext('2d');
+    s.fillStyle = sprInk = ink; s.beginPath(); s.arc(8, 8, 8, 0, 6.2832); s.fill();
+    return spr;
+  };
   $$('canvas.dots').forEach(cv => {
     const ctx = cv.getContext('2d');
     let pts = [], buckets = [], w, h, dpr, gap;
@@ -354,26 +363,26 @@
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = ink;
+      const spr = dotSprite();
       const near = mouse.in && !reduce && mx > -R && my > -R && mx < w + R && my < h + R;
-      // un seul tracé par niveau de transparence (8 au lieu de milliers) : bien plus léger pendant le défilement
+      // chaque point = un tampon de l'image du point (drawImage), bien plus léger que des milliers d'arc() à remplir
       for (let b = 0; b < 8; b++) {
         const bucket = buckets[b];
         if (!bucket.length) continue;
         ctx.globalAlpha = .25 + (b + .5) / 8 * .6;
-        ctx.beginPath();
         for (const p of bucket) {
           let tx = p.ox, ty = p.oy;
           if (near) {
-            const dx = p.ox - mx, dy = p.oy - my, d = Math.hypot(dx, dy);
-            if (d < R) { const f = (1 - d / R) ** 2 * 38; tx += dx / (d || 1) * f; ty += dy / (d || 1) * f; }
+            const dx = p.ox - mx, dy = p.oy - my;
+            if (dx < R && dx > -R && dy < R && dy > -R) {
+              const d = Math.hypot(dx, dy);
+              if (d < R) { const f = (1 - d / R) ** 2 * 38; tx += dx / (d || 1) * f; ty += dy / (d || 1) * f; }
+            }
           }
           p.x += (tx - p.x) * .12; p.y += (ty - p.y) * .12;
           const rad = Math.max(.6, p.r * (reduce ? 1 : .85 + .15 * Math.sin(t / 900 + p.ph)));
-          ctx.moveTo(p.x + rad, p.y);
-          ctx.arc(p.x, p.y, rad, 0, 6.2832);
+          ctx.drawImage(spr, p.x - rad, p.y - rad, rad * 2, rad * 2);
         }
-        ctx.fill();
       }
     };
     cv.rebuild = build;
